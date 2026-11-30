@@ -31,7 +31,7 @@ tags:
   - name: events
     description: Gym classes, events and staff-managed registrations
   - name: member app
-    description: Authenticated member workouts, events and personal progress
+    description: Authenticated member gym discovery, workouts, events and personal progress
 paths:
   /healthz:
     get:
@@ -1765,6 +1765,35 @@ paths:
               schema:
                 type: string
                 format: binary
+  /member/gyms:
+    get:
+      operationId: listMyMemberGyms
+      tags: [member app]
+      summary: Find active gyms linked to the signed-in member
+      description: Returns only active registered gyms with a member record matching the verified Clerk identity.
+      security:
+        - clerkBearer: []
+      responses:
+        "200":
+          description: Gyms where the signed-in identity matches an active member record
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MemberGym"
+        "401":
+          description: Sign-in required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "503":
+          description: Member identity or gym routing is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
   /member/me:
     get:
       operationId: getCurrentMemberProfile
@@ -1772,6 +1801,14 @@ paths:
       summary: Get the signed-in member profile and pass
       security:
         - clerkBearer: []
+      parameters:
+        - name: gym
+          in: query
+          required: true
+          description: Registered gym routing hint; member authorization is independently verified from Clerk identity.
+          schema:
+            type: string
+            format: uuid
       responses:
         "200":
           description: The member account associated with the signed-in Clerk user
@@ -1804,6 +1841,14 @@ paths:
       summary: List workouts assigned to the signed-in member
       security:
         - clerkBearer: []
+      parameters:
+        - name: gym
+          in: query
+          required: true
+          description: Registered gym routing hint; member authorization is independently verified from Clerk identity.
+          schema:
+            type: string
+            format: uuid
       responses:
         "200":
           description: Assigned programs and saved workout sessions
@@ -1827,6 +1872,13 @@ paths:
       security:
         - clerkBearer: []
       parameters:
+        - name: gym
+          in: query
+          required: true
+          description: Registered gym routing hint; member authorization is independently verified from Clerk identity.
+          schema:
+            type: string
+            format: uuid
         - name: assignmentId
           in: path
           required: true
@@ -1871,6 +1923,14 @@ paths:
       summary: List published upcoming events and registration status
       security:
         - clerkBearer: []
+      parameters:
+        - name: gym
+          in: query
+          required: true
+          description: Registered gym routing hint; member authorization is independently verified from Clerk identity.
+          schema:
+            type: string
+            format: uuid
       responses:
         "200":
           description: Upcoming published events
@@ -1894,6 +1954,13 @@ paths:
       security:
         - clerkBearer: []
       parameters:
+        - name: gym
+          in: query
+          required: true
+          description: Registered gym routing hint; member authorization is independently verified from Clerk identity.
+          schema:
+            type: string
+            format: uuid
         - name: eventId
           in: path
           required: true
@@ -1926,6 +1993,13 @@ paths:
       security:
         - clerkBearer: []
       parameters:
+        - name: gym
+          in: query
+          required: true
+          description: Registered gym routing hint; member authorization is independently verified from Clerk identity.
+          schema:
+            type: string
+            format: uuid
         - name: eventId
           in: path
           required: true
@@ -1958,6 +2032,14 @@ paths:
       summary: Get the member's progress records
       security:
         - clerkBearer: []
+      parameters:
+        - name: gym
+          in: query
+          required: true
+          description: Registered gym routing hint; member authorization is independently verified from Clerk identity.
+          schema:
+            type: string
+            format: uuid
       responses:
         "200":
           description: Assessments and monthly visit and workout totals for this member
@@ -2631,6 +2713,12 @@ components:
         bodyFatPercent: { type: [number, "null"] }
         musclePercent: { type: [number, "null"] }
         visceralFatLevel: { type: [number, "null"] }
+    MemberGym:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
     MemberMembership:
       type: object
       required: [id, planName, monthlyPriceKes, startsOn, expiresOn, status]

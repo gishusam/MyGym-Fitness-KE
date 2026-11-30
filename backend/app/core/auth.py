@@ -103,10 +103,10 @@ def get_clerk_claims(
 
 
 def get_member_db(
+    request: Request,
     claims: dict[str, Any] = Depends(get_clerk_claims),
-    settings: AppSettings = Depends(get_settings),
 ) -> Generator[Session, None, None]:
-    """Open the one server-configured gym database for member-only routes."""
+    """Route by an untrusted gym hint; get_current_member authorizes the identity."""
     if not claims.get("sub"):
         raise HTTPException(
             status_code=401,
@@ -114,7 +114,7 @@ def get_member_db(
         )
     from backend.app.db.tenant_sessions import resolve_member_session
 
-    session = resolve_member_session(settings.member_portal_gym_id)
+    session = resolve_member_session(request.query_params.get("gym"))
     try:
         yield session
     except Exception:

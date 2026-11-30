@@ -2249,8 +2249,23 @@ export const DownloadEventCoverResponse = zod.unknown()
 
 
 /**
+ * Returns only active registered gyms with a member record matching the verified Clerk identity.
+ * @summary Find active gyms linked to the signed-in member
+ */
+export const ListMyMemberGymsResponseItem = zod.object({
+  "id": zod.string().uuid(),
+  "name": zod.string()
+})
+export const ListMyMemberGymsResponse = zod.array(ListMyMemberGymsResponseItem)
+
+
+/**
  * @summary Get the signed-in member profile and pass
  */
+export const GetCurrentMemberProfileQueryParams = zod.object({
+  "gym": zod.coerce.string().uuid().describe('Registered gym routing hint; member authorization is independently verified from Clerk identity.')
+})
+
 export const getCurrentMemberProfileResponseCheckInsThisMonthMin = 0;
 
 
@@ -2279,6 +2294,10 @@ export const GetCurrentMemberProfileResponse = zod.object({
 /**
  * @summary List workouts assigned to the signed-in member
  */
+export const ListMyWorkoutsQueryParams = zod.object({
+  "gym": zod.coerce.string().uuid().describe('Registered gym routing hint; member authorization is independently verified from Clerk identity.')
+})
+
 export const listMyWorkoutsResponseSessionsItemExercisesItemWeightKgMin = 0;
 export const listMyWorkoutsResponseSessionsItemExercisesItemWeightKgMax = 1000;
 
@@ -2335,6 +2354,10 @@ export const SaveMyWorkoutSessionParams = zod.object({
   "assignmentId": zod.coerce.string().uuid()
 })
 
+export const SaveMyWorkoutSessionQueryParams = zod.object({
+  "gym": zod.coerce.string().uuid().describe('Registered gym routing hint; member authorization is independently verified from Clerk identity.')
+})
+
 export const saveMyWorkoutSessionBodyExercisesItemWeightKgMin = 0;
 export const saveMyWorkoutSessionBodyExercisesItemWeightKgMax = 1000;
 
@@ -2388,6 +2411,10 @@ export const SaveMyWorkoutSessionResponse = zod.object({
 /**
  * @summary List published upcoming events and registration status
  */
+export const ListMyEventsQueryParams = zod.object({
+  "gym": zod.coerce.string().uuid().describe('Registered gym routing hint; member authorization is independently verified from Clerk identity.')
+})
+
 export const listMyEventsResponseOneRegisteredCountMin = 0;
 
 export const listMyEventsResponseOneRemainingSlotsMin = 0;
@@ -2422,6 +2449,10 @@ export const RegisterMyselfForEventParams = zod.object({
   "eventId": zod.coerce.string().uuid()
 })
 
+export const RegisterMyselfForEventQueryParams = zod.object({
+  "gym": zod.coerce.string().uuid().describe('Registered gym routing hint; member authorization is independently verified from Clerk identity.')
+})
+
 export const RegisterMyselfForEventResponse = zod.object({
   "id": zod.string().uuid(),
   "eventId": zod.string().uuid(),
@@ -2440,6 +2471,10 @@ export const CancelMyEventRegistrationParams = zod.object({
   "eventId": zod.coerce.string().uuid()
 })
 
+export const CancelMyEventRegistrationQueryParams = zod.object({
+  "gym": zod.coerce.string().uuid().describe('Registered gym routing hint; member authorization is independently verified from Clerk identity.')
+})
+
 export const CancelMyEventRegistrationResponse = zod.object({
   "id": zod.string().uuid(),
   "eventId": zod.string().uuid(),
@@ -2454,6 +2489,10 @@ export const CancelMyEventRegistrationResponse = zod.object({
 /**
  * @summary Get the member's progress records
  */
+export const GetMyProgressQueryParams = zod.object({
+  "gym": zod.coerce.string().uuid().describe('Registered gym routing hint; member authorization is independently verified from Clerk identity.')
+})
+
 export const getMyProgressResponseCheckInsThisMonthMin = 0;
 
 export const getMyProgressResponseWorkoutsThisMonthMin = 0;

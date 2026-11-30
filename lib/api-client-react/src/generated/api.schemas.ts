@@ -612,6 +612,11 @@ export interface TrainerMember {
   latestAssessment?: FitnessAssessmentHistoryItem | null;
 }
 
+export interface MemberGym {
+  id: string;
+  name: string;
+}
+
 export type MemberMembershipStatus = typeof MemberMembershipStatus[keyof typeof MemberMembershipStatus];
 
 
@@ -1523,5 +1528,54 @@ export type SearchEventMembersParams = {
  * @maxLength 120
  */
 search: string;
+};
+
+export type GetCurrentMemberProfileParams = {
+/**
+ * Registered gym routing hint; member authorization is independently verified from Clerk identity.
+ */
+gym: string;
+};
+
+export type ListMyWorkoutsParams = {
+/**
+ * Registered gym routing hint; member authorization is independently verified from Clerk identity.
+ */
+gym: string;
+};
+
+export type SaveMyWorkoutSessionParams = {
+/**
+ * Registered gym routing hint; member authorization is independently verified from Clerk identity.
+ */
+gym: string;
+};
+
+export type ListMyEventsParams = {
+/**
+ * Registered gym routing hint; member authorization is independently verified from Clerk identity.
+ */
+gym: string;
+};
+
+export type RegisterMyselfForEventParams = {
+/**
+ * Registered gym routing hint; member authorization is independently verified from Clerk identity.
+ */
+gym: string;
+};
+
+export type CancelMyEventRegistrationParams = {
+/**
+ * Registered gym routing hint; member authorization is independently verified from Clerk identity.
+ */
+gym: string;
+};
+
+export type GetMyProgressParams = {
+/**
+ * Registered gym routing hint; member authorization is independently verified from Clerk identity.
+ */
+gym: string;
 };
 

@@ -45,7 +45,7 @@ Gym management and member engagement for a single gym in Kenya, built around sim
 
 ## Product
 
-The staff platform covers gym operations. The member mobile client is configured for one gym and uses that gym's existing member, membership, workout, event, attendance, and fitness-assessment records; it does not introduce an independent membership system or tenant model.
+The staff platform covers gym operations. The member mobile client uses the registered gym's existing member, membership, workout, event, attendance, and fitness-assessment records; it does not introduce an independent membership system or tenant model.
 
 ## User preferences
 
@@ -57,9 +57,9 @@ The staff platform covers gym operations. The member mobile client is configured
 
 - The initial owner bootstrap returns 503 until `INITIAL_OWNER_EMAIL` is configured; it never grants owner to an arbitrary first account.
 - Run API code generation after changing `lib/api-spec/openapi.yaml`.
-- Run Alembic revision `0008_member_mobile_integration` before the mobile app uses member linking or persisted workout sessions.
+- Apply Alembic revision `0008_member_mobile_integration` to each active gym database before that gym uses member linking or persisted workout sessions.
 - Configure `CLERK_AUTHORIZED_PARTIES` with the exact native Clerk session `azp` value; keep Clerk secret values in Replit Secrets, never in the mobile app.
-- Set `MEMBER_PORTAL_GYM_ID` to the one active gym registry record before enabling the mobile member routes. The server fails closed if it is unset, inactive, or has an unrecognized database mapping; never take this ID from a mobile request.
+- The member app discovers gyms through verified Clerk identity and sends the selected registered gym ID only as a routing hint. The API independently verifies the member record in that gym; a client-supplied ID never grants access.
 - The FastAPI service uses its managed `PORT`; its app directory is the repository root relative to the API artifact workflow.
 
 ## Pointers

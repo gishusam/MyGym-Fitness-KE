@@ -11,6 +11,11 @@ from backend.app.schemas.operations import FitnessAssessmentHistoryItem
 from backend.app.schemas.workspaces import EventResponse
 
 
+class MemberGymResponse(ApiModel):
+    id: UUID
+    name: str
+
+
 class MemberMembership(ApiModel):
     id: UUID
     plan_name: str

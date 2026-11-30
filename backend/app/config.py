@@ -19,7 +19,6 @@ class AppSettings(BaseSettings):
     clerk_publishable_key: str | None = None
     clerk_secret_key: str | None = None
     clerk_authorized_parties: str | None = None
-    member_portal_gym_id: str | None = None
     initial_owner_email: str | None = None
 
     def clerk_frontend_api_host(self) -> str:

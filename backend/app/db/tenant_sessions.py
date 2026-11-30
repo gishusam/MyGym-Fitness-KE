@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import re
+from uuid import UUID
 from functools import lru_cache
 
 from fastapi import HTTPException, Request
@@ -56,6 +57,21 @@ def existing_factory(name: str):
                         autoflush=False, expire_on_commit=False)
 
 
+def registered_gym_factory(gym):
+    """Resolve a gym database only from its active platform registry record."""
+    database_name = gym.database_ref
+    if not database_name:
+        return None
+    if gym.environment_kind == "customer":
+        return tenant_factory(database_name)
+    if (
+        gym.environment_kind in _EXISTING
+        and database_name == _EXISTING[gym.environment_kind]
+    ):
+        return existing_factory(database_name)
+    return None
+
+
 def resolve_tenant_session(request: Request) -> Session:
     """Require authenticated, active staff membership in the selected gym.
 
@@ -87,12 +103,8 @@ def resolve_tenant_session(request: Request) -> Session:
             gym = registry.get(GymTenant, tenant_id)
             if gym is None or gym.status != "active" or not gym.database_ref:
                 _reject("gym_access_denied", "This gym is not available")
-            database_name = gym.database_ref
-            if gym.environment_kind == "customer":
-                factory = tenant_factory(database_name)
-            elif gym.environment_kind in _EXISTING and database_name == _EXISTING[gym.environment_kind]:
-                factory = existing_factory(database_name)
-            else:
+            factory = registered_gym_factory(gym)
+            if factory is None:
                 _reject("gym_access_denied", "Unrecognized gym database mapping")
 
         session = factory()
@@ -100,6 +112,7 @@ def resolve_tenant_session(request: Request) -> Session:
             staff = session.scalar(select(StaffUser).where(StaffUser.clerk_user_id == user_id))
             if staff is None or staff.status != StaffStatus.ACTIVE.value:
                 _reject("gym_access_denied", "You do not have access to this gym")
+            session.info["gym_id"] = tenant_id
             return session
         except BaseException:
             session.close()
@@ -111,37 +124,78 @@ def resolve_tenant_session(request: Request) -> Session:
 
 
 def resolve_member_session(gym_id: str | None) -> Session:
-    """Resolve the member API's server-pinned gym without a client selection."""
-    from uuid import UUID
+    """Route to one active, registered gym; member identity authorizes access."""
+    unavailable = HTTPException(
+        404,
+        detail={"code": "member_gym_unavailable", "error": "This gym is unavailable"},
+    )
+    try:
+        canonical_gym_id = str(UUID(gym_id or ""))
+        if canonical_gym_id != gym_id:
+            raise ValueError("noncanonical gym ID")
+    except (ValueError, TypeError, AttributeError):
+        raise unavailable from None
 
     from backend.platform.app import GymTenant, platform_session_factory
 
-    unavailable = HTTPException(
-        503,
-        detail={
-            "code": "member_portal_unavailable",
-            "error": "Member access is not configured for its fixed gym",
-        },
-    )
-    if not gym_id:
-        raise unavailable
     try:
-        fixed_gym_id = str(UUID(gym_id))
         with platform_session_factory()() as registry:
-            gym = registry.get(GymTenant, fixed_gym_id)
+            gym = registry.get(GymTenant, canonical_gym_id)
             if gym is None or gym.status != "active" or not gym.database_ref:
                 raise unavailable
-            if gym.environment_kind == "customer":
-                factory = tenant_factory(gym.database_ref)
-            elif (
-                gym.environment_kind in _EXISTING
-                and gym.database_ref == _EXISTING[gym.environment_kind]
-            ):
-                factory = existing_factory(gym.database_ref)
-            else:
+            factory = registered_gym_factory(gym)
+            if factory is None:
                 raise unavailable
-        return factory()
-    except HTTPException:
-        raise unavailable from None
+        session = factory()
+        session.info["gym_id"] = canonical_gym_id
+        return session
+    except HTTPException as error:
+        if error.status_code == 404:
+            raise
+        raise HTTPException(
+            503,
+            detail={
+                "code": "member_gym_unavailable",
+                "error": "Member access is temporarily unavailable",
+            },
+        ) from None
     except Exception:
-        raise unavailable from None
+        raise HTTPException(
+            503,
+            detail={
+                "code": "member_gym_unavailable",
+                "error": "Member access is temporarily unavailable",
+            },
+        ) from None
+
+
+def resolve_public_tenant_session(request: Request) -> Session:
+    """Resolve one registered active gym for a public bearer-token link.
+
+    The query gym UUID is an untrusted routing hint. Authorization happens
+    when the public endpoint validates the opaque token in that one database.
+    Never scan other tenants or fall back to the development database.
+    """
+    gym_id = request.query_params.get("gym", "")
+    try:
+        if str(UUID(gym_id)) != gym_id:
+            raise ValueError("noncanonical gym ID")
+    except (ValueError, TypeError, AttributeError):
+        raise HTTPException(404, detail={"code": "public_link_unavailable", "error": "Link unavailable"}) from None
+
+    from backend.platform.app import GymTenant, platform_session_factory
+    try:
+        with platform_session_factory()() as registry:
+            gym = registry.get(GymTenant, gym_id)
+            if gym is None or gym.status != "active" or not gym.database_ref:
+                raise HTTPException(404, detail={"code": "public_link_unavailable", "error": "Link unavailable"})
+            factory = registered_gym_factory(gym)
+            if factory is None:
+                raise HTTPException(404, detail={"code": "public_link_unavailable", "error": "Link unavailable"})
+        session = factory()
+        session.info["gym_id"] = gym_id
+        return session
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(503, detail={"code": "gym_connection_unavailable", "error": "Link temporarily unavailable"}) from None

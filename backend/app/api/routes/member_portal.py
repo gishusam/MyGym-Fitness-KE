@@ -13,7 +13,9 @@ from backend.app.api.routes.events import (
     _stored_utc,
     register_event_member,
 )
-from backend.app.core.auth import get_current_member, get_member_db
+from backend.app.config import AppSettings, get_settings
+from backend.app.core.auth import get_clerk_claims, get_current_member, get_member_db
+from backend.app.db.tenant_sessions import registered_gym_factory
 from backend.app.models.attendance import CheckIn
 from backend.app.models.fitness_assessment import FitnessAssessment
 from backend.app.models.gym_event import EventRegistration, GymEvent
@@ -28,6 +30,7 @@ from backend.app.models.workout import (
 )
 from backend.app.schemas.member_portal import (
     MemberEventResponse,
+    MemberGymResponse,
     MemberMembership,
     MemberProfileResponse,
     MemberProgressResponse,
@@ -44,6 +47,8 @@ from backend.app.services.operations import (
     next_calendar_month,
     subscription_status,
 )
+from backend.app.services.clerk import get_verified_clerk_profile
+from backend.platform.app import GymTenant, platform_db
 
 router = APIRouter(prefix="/member", tags=["member app"])
 
@@ -67,6 +72,88 @@ def _check_ins_this_month(session: Session, member: Member, today: date) -> int:
         )
         or 0
     )
+
+
+def available_member_gyms(
+    clerk_user_id: str,
+    verified_emails: set[str],
+    registry: Session,
+) -> list[MemberGymResponse]:
+    """List only active registered gyms with a matching active member record."""
+    gyms = registry.scalars(
+        select(GymTenant)
+        .where(GymTenant.status == "active")
+        .order_by(GymTenant.name)
+    ).all()
+    results: list[MemberGymResponse] = []
+    for gym in gyms:
+        if not gym.database_ref:
+            continue
+        factory = registered_gym_factory(gym)
+        if factory is None:
+            continue
+        try:
+            with factory() as tenant:
+                linked_member = tenant.scalar(
+                    select(Member).where(Member.clerk_user_id == clerk_user_id).limit(1)
+                )
+                if linked_member is not None:
+                    authorized = linked_member.status == "active"
+                elif verified_emails:
+                    matches = list(
+                        tenant.scalars(
+                            select(Member)
+                            .where(func.lower(Member.email).in_(verified_emails))
+                            .order_by(Member.id)
+                            .limit(2)
+                        )
+                    )
+                    authorized = (
+                        len(matches) == 1
+                        and matches[0].status == "active"
+                        and matches[0].clerk_user_id in (None, clerk_user_id)
+                    )
+                else:
+                    authorized = False
+        except HTTPException:
+            raise
+        except Exception:
+            raise HTTPException(
+                503,
+                detail={
+                    "code": "member_gym_lookup_unavailable",
+                    "error": "Unable to verify gym access",
+                },
+            ) from None
+        if authorized:
+            results.append(MemberGymResponse(id=gym.id, name=gym.name))
+    return results
+
+
+@router.get("/gyms", operation_id="listMyMemberGyms", response_model=list[MemberGymResponse])
+def list_member_gyms(
+    claims: dict = Depends(get_clerk_claims),
+    settings: AppSettings = Depends(get_settings),
+    registry: Session = Depends(platform_db),
+) -> list[MemberGymResponse]:
+    clerk_user_id = claims.get("sub")
+    if not isinstance(clerk_user_id, str) or not clerk_user_id:
+        raise HTTPException(
+            401,
+            detail={"error": "Sign in to continue", "code": "authentication_required"},
+        )
+    if not settings.clerk_secret_key:
+        raise HTTPException(
+            503,
+            detail={
+                "error": "Member account verification is not configured",
+                "code": "member_verification_not_configured",
+            },
+        )
+    _, verified_emails = get_verified_clerk_profile(
+        clerk_user_id, settings.clerk_secret_key
+    )
+    return available_member_gyms(clerk_user_id, verified_emails, registry)
 
 
 def _latest_membership(

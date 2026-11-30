@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.app.core.auth import get_clerk_claims
-from backend.app.db.tenant_sessions import _EXISTING, existing_factory, tenant_factory
+from backend.app.db.tenant_sessions import registered_gym_factory
 from backend.app.models.staff_user import StaffStatus, StaffUser
 from backend.platform.app import GymTenant, platform_db
 
@@ -32,11 +32,8 @@ def available_workspaces(subject: str, registry: Session) -> list[WorkspaceView]
     for gym in gyms:
         if not gym.database_ref:
             continue
-        if gym.environment_kind == "customer":
-            factory = tenant_factory(gym.database_ref)
-        elif gym.environment_kind in _EXISTING and gym.database_ref == _EXISTING[gym.environment_kind]:
-            factory = existing_factory(gym.database_ref)
-        else:
+        factory = registered_gym_factory(gym)
+        if factory is None:
             # Never connect using an unrecognized registry mapping.
             continue
         try:

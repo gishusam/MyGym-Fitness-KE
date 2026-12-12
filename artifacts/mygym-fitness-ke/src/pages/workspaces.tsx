@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { Children, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, Redirect } from 'wouter';
 import {
@@ -755,8 +755,97 @@ function OnboardingReviewQueue({ programs }: { programs: Workout[] }) {
   </section>;
 }
 
+type WeeklyExerciseEditor = { name: string; sets: number; reps_min: number | null; reps_max: number | null; duration_seconds: number | null; rest_seconds: number };
+type WeeklyDayEditor = { name: string; focus: string; exercises: WeeklyExerciseEditor[] };
+type WeeklyTemplateData = { id: string; name: string; goal: string; daysPerWeek: number; days: Array<{id: string; name: string; focus: string | null; exercises: Array<{id: string; name: string; sets: number; repsMin: number | null; repsMax: number | null; durationSeconds: number | null; restSeconds: number}>}> };
+const weeklyBlankExercise = (): WeeklyExerciseEditor => ({name:'',sets:3,reps_min:12,reps_max:12,duration_seconds:null,rest_seconds:60});
+const weeklyBlankDay = (index:number): WeeklyDayEditor => ({name:`Day ${index + 1}`,focus:'',exercises:[weeklyBlankExercise()]});
+
+function WeeklyTemplateStudio({ initiallyOpen = false }: { initiallyOpen?: boolean }) {
+  const client=useQueryClient();
+  const [open,setOpen]=useState(initiallyOpen);
+  const [templateName,setTemplateName]=useState('');
+  const [goal,setGoal]=useState('Strength, conditioning and muscle tone');
+  const [days,setDays]=useState<WeeklyDayEditor[]>(Array.from({length:4},(_,i)=>weeklyBlankDay(i)));
+  const [activeDay,setActiveDay]=useState(0);
+  const [memberSearch,setMemberSearch]=useState('');
+  const [member,setMember]=useState<MemberOption|null>(null);
+  const [chosen,setChosen]=useState('');
+  const [startsOn,setStartsOn]=useState(localToday());
+  const [message,setMessage]=useState('');
+  const [error,setError]=useState('');
+  const library=useQuery({queryKey:['weekly-studio-templates'],enabled:open,queryFn:()=>request<WeeklyTemplateData[]>('/api/weekly-workouts'),retry:false});
+  const memberResults=useQuery({queryKey:['weekly-studio-member',memberSearch],enabled:open&&memberSearch.trim().length>1,queryFn:()=>request<MemberOption[]>(`/api/events/members?search=${encodeURIComponent(memberSearch.trim())}`)});
+  const create=useMutation({mutationFn:()=>request<WeeklyTemplateData>('/api/weekly-workouts',jsonBody('POST',{
+    name:templateName.trim(),goal:goal.trim(),days:days.map(day=>({name:day.name.trim(),focus:day.focus.trim()||null,exercises:day.exercises.map(ex=>({...ex,name:ex.name.trim()}))}))
+  })),onSuccess:async (result)=>{setMessage(`Created ${result.name}`);setError('');setChosen(result.id);await client.invalidateQueries({queryKey:['weekly-studio-templates']});},onError:(err)=>setError(serverError(err,'Could not create weekly template.'))});
+  const assign=useMutation({mutationFn:()=>request<Assignment>(`/api/workouts/${chosen}/assignments`,jsonBody('POST',{memberId:member!.id,startsOn,notes:'Weekly training plan: complete each assigned day once per week.'})),onSuccess:()=>{setMessage('Assigned weekly plan. Member can now open the Plan tab.');setError('');},onError:(err)=>setError(serverError(err,'Could not assign weekly plan.'))});
+  const updateDay=(fn:(day:WeeklyDayEditor)=>WeeklyDayEditor)=>setDays(prev=>prev.map((day,i)=>i===activeDay?fn(day):day));
+  const day=days[activeDay];
+  return <section className="ws-panel" style={{marginBottom:24}}>
+    <div className="ws-panel-head"><div><span className="ws-eyebrow">WEEKLY PROGRAMMING</span><h2>Routine builder</h2><p>Create a 2–7-day workout plan, save it and assign it to a member.</p></div><button className="ws-button" type="button" onClick={()=>setOpen(v=>!v)}>{open?'Close weekly builder':'Open weekly builder'}</button></div>
+    {open && <div className="ws-form">
+      {library.isError && <p className="ws-error">Weekly templates could not load. Confirm this gym is DemoFit and migration 0009 has been applied.</p>}
+      <h3>Saved routines</h3>
+      {(library.data??[]).map(program=><article className="ws-program-card" key={program.id} style={{marginBottom:12}}><b>{program.name}</b><p>{program.goal} · {program.daysPerWeek} days</p>{program.days.map(d=><details key={d.id}><summary>{d.name} — {d.exercises.length} movements</summary><ol>{d.exercises.map(e=><li key={e.id}>{e.name} — {e.sets} × {e.repsMin==null?`${e.durationSeconds}s`:(e.repsMin===e.repsMax?e.repsMin:`${e.repsMin}–${e.repsMax}`)}; rest {e.restSeconds}s</li>)}</ol></details>)}<button type="button" className="ws-quiet-button" onClick={()=>{setChosen(program.id);setMessage(`Selected ${program.name} for assignment.`)}}>Select for assignment</button></article>)}
+      <h3>Create a new routine</h3>
+      <div className="ws-field-grid ws-three-columns"><label className="ws-field">Template name<input value={templateName} onChange={e=>setTemplateName(e.target.value)} placeholder="4-Day Strength & Tone"/></label><label className="ws-field">Goal<input value={goal} onChange={e=>setGoal(e.target.value)}/></label><label className="ws-field">Training days/week<select value={days.length} onChange={e=>{const n=Number(e.target.value);setDays(current=>Array.from({length:n},(_,i)=>current[i]??weeklyBlankDay(i)));setActiveDay(i=>Math.min(i,n-1));}}>{[2,3,4,5,6,7].map(n=><option key={n} value={n}>{n}</option>)}</select></label></div>
+      <div style={{display:'flex',flexWrap:'wrap',gap:8}}>{days.map((d,i)=><button type="button" className="ws-quiet-button" key={i} style={{fontWeight:activeDay===i?800:400}} onClick={()=>setActiveDay(i)}>Day {i+1}: {d.name}</button>)}</div>
+      <div className="ws-field-grid ws-two-fields"><label className="ws-field">Day name<input value={day.name} onChange={e=>updateDay(d=>({...d,name:e.target.value}))}/></label><label className="ws-field">Focus<input value={day.focus} onChange={e=>updateDay(d=>({...d,focus:e.target.value}))} placeholder="Glutes & hamstrings"/></label></div>
+      {day.exercises.map((ex,i)=><div className="ws-exercise-row" key={i}><label className="ws-field">Exercise<input value={ex.name} onChange={e=>updateDay(d=>({...d,exercises:d.exercises.map((x,j)=>j===i?{...x,name:e.target.value}:x)}))}/></label>{([['Sets','sets'],['Min reps','reps_min'],['Max reps','reps_max'],['Duration (sec)','duration_seconds'],['Rest (sec)','rest_seconds']] as const).map(([label,key])=><label className="ws-field" key={key}>{label}<input type="number" min={key==='rest_seconds'?0:1} value={ex[key]??''} onChange={e=>updateDay(d=>({...d,exercises:d.exercises.map((x,j)=>j===i?{...x,[key]:e.target.value===''?null:Number(e.target.value)}:x)}))}/></label>)}<button type="button" className="ws-quiet-button" disabled={day.exercises.length===1} onClick={()=>updateDay(d=>({...d,exercises:d.exercises.filter((_,j)=>j!==i)}))}>Remove</button></div>)}
+      <button type="button" className="ws-quiet-button" onClick={()=>updateDay(d=>({...d,exercises:[...d.exercises,weeklyBlankExercise()]}))}>+ Add exercise</button>
+      <button type="button" className="ws-button" disabled={create.isPending||!templateName.trim()||days.some(d=>!d.name.trim()||d.exercises.some(ex=>!ex.name.trim()||(ex.reps_min==null&&ex.duration_seconds==null)))} onClick={()=>create.mutate()}>Save routine</button>
+      <h3>Assign routine</h3>
+      <label className="ws-field">Selected routine<select value={chosen} onChange={e=>setChosen(e.target.value)}><option value="">Choose saved routine</option>{(library.data??[]).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+      <label className="ws-field">Find DemoFit member<input value={memberSearch} onChange={e=>{setMemberSearch(e.target.value);setMember(null)}} placeholder="Member name or number"/></label>
+      {(memberResults.data??[]).map(m=><button type="button" className="ws-quiet-button" key={m.id} onClick={()=>{setMember(m);setMemberSearch(m.fullName)}}>{m.fullName} · {m.memberNumber} · {m.status}</button>)}
+      {member&&<p>Selected: {member.fullName} ({member.memberNumber})</p>}
+      <label className="ws-field">Start date<input type="date" value={startsOn} onChange={e=>setStartsOn(e.target.value)}/></label>
+      <button type="button" className="ws-button" disabled={assign.isPending||!chosen||!member||member.status!=='active'} onClick={()=>assign.mutate()}>Assign routine</button>
+      {message&&<p className="ws-success" role="status">{message}</p>}{error&&<p className="ws-error" role="alert">{error}</p>}
+    </div>}
+  </section>;
+}
+
+// MYGYM_WORKOUT_TRACKER_PAGINATION_V1
+function PaginatedAssignmentList({ children, resetKey }: { children: ReactNode; resetKey?: string }) {
+  const [pageSize, setPageSize] = useState<5 | 10>(5);
+  const [requestedPage, setRequestedPage] = useState(1);
+  useEffect(() => { setRequestedPage(1); }, [resetKey]);
+  const rows = Children.toArray(children);
+  const total = rows.length;
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const page = Math.min(requestedPage, pages);
+  const start = (page - 1) * pageSize;
+  return <div className="mygym-assignment-tracker">
+    <div className="mygym-assignment-toolbar">
+      <span className="mygym-assignment-count">{total} {total === 1 ? 'plan' : 'plans'}</span>
+      <label className="mygym-assignment-page-size">Show
+        <select value={pageSize} onChange={e => { setPageSize(Number(e.target.value) as 5 | 10); setRequestedPage(1); }} aria-label="Member plans per page">
+          <option value={5}>5</option><option value={10}>10</option>
+        </select>
+        per page
+      </label>
+    </div>
+    <div className="ws-assignment-list">{rows.slice(start, start + pageSize)}</div>
+    {total > pageSize && <nav className="mygym-assignment-pagination" aria-label="Member plans pages">
+      <span>Showing {start + 1}–{Math.min(start + pageSize, total)} of {total}</span>
+      <div>
+        <button type="button" onClick={() => setRequestedPage(p => Math.max(1, Math.min(p, pages) - 1))} disabled={page === 1}>Previous</button>
+        <span>Page {page} of {pages}</span>
+        <button type="button" onClick={() => setRequestedPage(p => Math.min(pages, p + 1))} disabled={page === pages}>Next</button>
+      </div>
+    </nav>}
+  </div>;
+}
+
 export function WorkoutsPage() {
+  // MYGYM_WORKOUTS_VISUAL_V2 — screenshot-aligned Workouts presentation.
   const client = useQueryClient();
+  const [weeklyOpen, setWeeklyOpen] = useState(false);
+  const [reviewsOpen, setReviewsOpen] = useState(false);
+  const [assignmentSearch, setAssignmentSearch] = useState('');
+  const [assignmentFilter, setAssignmentFilter] = useState('all');
   const [includeArchived, setIncludeArchived] = useState(false);
   const [editing, setEditing] = useState<Workout | null>(null);
   const [name, setName] = useState('');
@@ -943,51 +1032,35 @@ export function WorkoutsPage() {
     assign.mutate();
   }
 
-  return <StaffFrame active="workouts"><div className="ws-page">
-    <WorkspaceHeading eyebrow="TRAINING LIBRARY" title="Workout plans" description="Build reusable programs, attach private coaching resources and assign plans to members." />
-    <OnboardingReviewQueue programs={(programs.data ?? []).filter((item) => item.status === 'active')} />
-    <section className="ws-panel">
-      <div className="ws-panel-head"><div><span className="ws-eyebrow">{editing ? 'EDIT TEMPLATE' : 'WORKOUT DESIGN'}</span><h2>{editing ? `Update ${editing.name}` : 'Create a workout template'}</h2></div>{editing && <button className="ws-quiet-button" onClick={clearEditor}><X size={15} /> Cancel edit</button>}</div>
-      <form className="ws-form" onSubmit={submitProgram}>
-        <div className="ws-field-grid ws-three-columns">
-          <label className="ws-field">Template name<input required minLength={2} maxLength={120} value={name} onChange={(event) => setName(event.target.value)} placeholder="Strength foundation" /></label>
-          <label className="ws-field">Training goal<input required minLength={2} maxLength={200} value={goal} onChange={(event) => setGoal(event.target.value)} placeholder="Build full-body strength" /></label>
-          <label className="ws-field">Notes<input maxLength={4000} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Optional coaching notes" /></label>
-        </div>
-        <section className="ws-match-metadata" aria-label="Program matching details">
-          <div><span className="ws-eyebrow">MEMBER MATCHING</span><h3>Who this saved program is for</h3><p>Only active programs with matching details can appear as member suggestions.</p></div>
-          <fieldset className="ws-meta-options"><legend>Goals supported</legend><div>{programGoals.map(([value, label]) => <label key={value}><input type="checkbox" checked={goalsSupported.includes(value)} onChange={() => setGoalsSupported((current) => current.includes(value) ? current.filter((item) => item !== value) : [...current, value])} /><span>{label}</span></label>)}</div></fieldset>
-          <div className="ws-field-grid ws-three-columns">
-            <label className="ws-field">Minimum experience<select value={minimumExperience} onChange={(event) => setMinimumExperience(event.target.value)}><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label>
-            <label className="ws-field">Maximum experience<select value={maximumExperience} onChange={(event) => setMaximumExperience(event.target.value)}><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label>
-            <label className="ws-field">Training days each week<input type="number" min="1" max="7" value={recommendedDaysPerWeek} onChange={(event) => setRecommendedDaysPerWeek(event.target.value)} /></label>
-            <label className="ws-field">Expected session length (minutes)<input type="number" min="15" max="240" value={expectedSessionMinutes} onChange={(event) => setExpectedSessionMinutes(event.target.value)} /></label>
-          </div>
-          <fieldset className="ws-meta-options"><legend>Equipment required</legend><div>{programEquipment.map(([value, label]) => <label key={value}><input type="checkbox" checked={equipmentRequirements.includes(value)} onChange={() => setEquipmentRequirements((current) => current.includes(value) ? current.filter((item) => item !== value) : [...current, value])} /><span>{label}</span></label>)}</div><small>Leave all unchecked if no specific equipment is needed.</small></fieldset>
-          <label className="ws-meta-review"><input type="checkbox" checked={trainerReviewRequired} onChange={(event) => setTrainerReviewRequired(event.target.checked)} /><span><b>Trainer review required before assignment</b><small>Use this for programs that need an in-person suitability check.</small></span></label>
-        </section>
-        <div className="ws-exercise-editor">
-          {exerciseForms.map((exercise, index) => <div className="ws-exercise-row" key={index}>
-            <b className="ws-exercise-index">{String(index + 1).padStart(2, '0')}</b>
-            <label className="ws-field">Exercise<input required value={exercise.name} onChange={(event) => setExerciseForms(exerciseForms.map((item, i) => i === index ? { ...item, name: event.target.value } : item))} placeholder="Goblet squat" /></label>
-            <label className="ws-field">Sets<input required type="number" min="1" max="50" value={exercise.sets} onChange={(event) => setExerciseForms(exerciseForms.map((item, i) => i === index ? { ...item, sets: event.target.value } : item))} /></label>
-            <label className="ws-field">Reps<input type="number" min="1" max="1000" value={exercise.repetitions} onChange={(event) => setExerciseForms(exerciseForms.map((item, i) => i === index ? { ...item, repetitions: event.target.value } : item))} placeholder="10" /></label>
-            <label className="ws-field">Duration (sec)<input type="number" min="1" max="86400" value={exercise.durationSeconds} onChange={(event) => setExerciseForms(exerciseForms.map((item, i) => i === index ? { ...item, durationSeconds: event.target.value } : item))} placeholder="Optional" /></label>
-            <label className="ws-field">Rest (sec)<input type="number" min="0" max="3600" value={exercise.restSeconds} onChange={(event) => setExerciseForms(exerciseForms.map((item, i) => i === index ? { ...item, restSeconds: event.target.value } : item))} placeholder="60" /></label>
-            <button type="button" className="ws-icon-button" aria-label="Remove exercise" disabled={exerciseForms.length === 1} onClick={() => setExerciseForms(exerciseForms.filter((_, i) => i !== index))}><X size={15} /></button>
-          </div>)}
-          <button type="button" className="ws-quiet-button" onClick={() => setExerciseForms([...exerciseForms, blankExercise()])}><Plus size={15} /> Add exercise</button>
-        </div>
-        {message && <p className="ws-success" role="status"><Check size={16} />{message}</p>}
-        {formError && <p className="ws-error" role="alert"><CircleAlert size={16} />{formError}</p>}
-        <button className="ws-button" disabled={saveProgram.isPending}>{saveProgram.isPending ? <LoaderCircle size={16} className="spin" /> : <Check size={16} />}{editing ? 'Save template' : 'Create template'}</button>
-      </form>
-    </section>
-    <div className="ws-two-column ws-top-gap">
-      <section className="ws-panel">
-        <div className="ws-panel-head"><div><span className="ws-eyebrow">PROGRAM LIBRARY</span><h2>Saved templates</h2></div><label className="ws-check"><input type="checkbox" checked={includeArchived} onChange={(event) => setIncludeArchived(event.target.checked)} /> Include archived</label></div>
+  return <StaffFrame active="workouts"><div className="ws-page mygym-workouts-page">
+    <header className="mygym-workouts-heading">
+      <div><span className="ws-eyebrow">TRAINING LIBRARY</span><h1>Workout plans</h1><p>Create weekly routines, review saved programs and assign plans to members.</p></div>
+      <div className="mygym-workouts-header-actions">
+        <button type="button" className="ws-button" onClick={() => setWeeklyOpen(value => !value)} aria-expanded={weeklyOpen}><Plus size={15} /> {weeklyOpen ? 'Close routine builder' : 'Create a routine / plan'}</button>
+      </div>
+    </header>
+    <div className="mygym-workouts-highlights">
+      <button type="button" className="mygym-workouts-highlight" onClick={() => setWeeklyOpen(value => !value)} aria-expanded={weeklyOpen}>
+        <span className="mygym-workouts-highlight-icon"><CalendarDays size={18} /></span>
+        <span><small>WEEKLY PROGRAMMING</small><b>Create a workout routine</b><em>Build a 2–7-day plan, save it and assign it to a member.</em></span><ArrowRight size={17} />
+      </button>
+      <button type="button" className="mygym-workouts-highlight" onClick={() => setReviewsOpen(value => !value)} aria-expanded={reviewsOpen}>
+        <span className="mygym-workouts-highlight-icon is-green"><UsersRound size={18} /></span>
+        <span><small>TRAINER REVIEW QUEUE</small><b>New member recommendations</b><em>Review member recommendations before assigning a workout.</em></span><span className="mygym-workouts-small-pill">Review</span>
+      </button>
+    </div>
+    {weeklyOpen && <div className="mygym-workouts-expanded"><WeeklyTemplateStudio initiallyOpen /></div>}
+    {reviewsOpen && <div className="mygym-workouts-expanded"><OnboardingReviewQueue programs={(programs.data ?? []).filter((item) => item.status === 'active')} /></div>}
+    <div className="mygym-workouts-tabs">
+      <div className="mygym-workouts-tab-actions"><span className="mygym-workouts-section-label"><Dumbbell size={14} /> Program library & assignments</span></div>
+      <label className="ws-check"><input type="checkbox" checked={includeArchived} onChange={(event) => setIncludeArchived(event.target.checked)} /> Include archived</label>
+    </div>
+    {/* MYGYM_WORKOUTS_CLEANUP_V3: original single-template editor removed from view; saved records retained. */}
+    <div className="ws-two-column ws-top-gap mygym-workouts-main">
+      <section className="mygym-workouts-library">
+        <div className="ws-panel-head mygym-library-heading"><div><span className="ws-eyebrow">PROGRAM LIBRARY</span><h2>Saved templates</h2></div><span className="mygym-library-count">{(programs.data ?? []).filter(item => item.status === 'active').length} active templates</span></div>
         {programs.isLoading ? <LoadingPanel /> : programs.isError ? <div className="ws-error">{serverError(programs.error, 'Workout templates could not be loaded.')}</div> :
-          (programs.data ?? []).length === 0 ? <p className="ws-empty">No templates yet. Create one above to get started.</p> :
+          (programs.data ?? []).length === 0 ? <p className="ws-empty">No saved programs yet. Create a routine using the button above.</p> :
             <div className="ws-program-list">{(programs.data ?? []).map((program) => <article className="ws-program-card" key={program.id}>
               <div className="ws-panel-head"><div><h3>{program.name}</h3><p>{program.goal}</p></div><span className={`ws-status ${program.status === 'archived' ? 'is-muted' : ''}`}>{program.status}</span></div>
               {program.description && <p className="ws-program-notes">{program.description}</p>}
@@ -1001,8 +1074,8 @@ export function WorkoutsPage() {
                 } catch { setFormError('Private resource could not be downloaded.'); }
               }}><Download size={14} />{resource.originalFilename}<small>{Math.ceil(resource.sizeBytes / 1024)} KB</small></button>)}</div>}
               <div className="ws-program-actions">
-                <button className="ws-quiet-button" onClick={() => editProgram(program)}>Edit template</button>
-                <button className="ws-quiet-button" onClick={() => { setSelectedProgram(program.id); setMessage(`${program.name} selected for assignment.`); window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); }} disabled={program.status !== 'active'}>Assign</button>
+
+                <button className="ws-quiet-button" onClick={() => { setSelectedProgram(program.id); setMessage(`${program.name} selected for assignment.`); document.getElementById('mygym-assign-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} disabled={program.status !== 'active'}>Assign</button>
                 <button className="ws-quiet-button" onClick={() => updateProgram.mutate({ id: program.id, payload: { status: program.status === 'archived' ? 'active' : 'archived' } })}>{program.status === 'archived' ? 'Restore' : 'Archive'}</button>
                 <label className="ws-file-button"><FilePlus2 size={15} /> Add PDF/image<input type="file" accept=".pdf,image/jpeg,image/png,image/webp" onChange={(event) => {
                   const file = event.target.files?.[0];
@@ -1013,8 +1086,8 @@ export function WorkoutsPage() {
             </article>)}</div>
         }
       </section>
-      <div className="ws-stack">
-        <section className="ws-panel">
+      <div className="ws-stack mygym-workouts-aside">
+        <section className="ws-panel mygym-assign-panel" id="mygym-assign-panel">
           <div className="ws-panel-head"><div><span className="ws-eyebrow">MEMBER ASSIGNMENT</span><h2>Assign a plan</h2></div><Dumbbell size={18} /></div>
           <form className="ws-form" onSubmit={submitAssignment}>
             <label className="ws-field">Workout template<select value={selectedProgram} onChange={(event) => setSelectedProgram(event.target.value)}><option value="">Choose an active template</option>{(programs.data ?? []).filter((item) => item.status === 'active').map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
@@ -1029,11 +1102,15 @@ export function WorkoutsPage() {
             <button className="ws-button" disabled={assign.isPending}>{assign.isPending ? <LoaderCircle size={16} className="spin" /> : <Plus size={16} />} Assign plan</button>
           </form>
         </section>
-        <section className="ws-panel">
-          <div className="ws-panel-head"><div><span className="ws-eyebrow">ASSIGNMENT TRACKER</span><h2>Member plans</h2></div></div>
+        <section className="ws-panel mygym-tracker-panel">
+          <div className="ws-panel-head"><div><span className="ws-eyebrow">ASSIGNMENT TRACKER</span><h2>Member plans</h2></div><span className="mygym-library-count">{(assignments.data ?? []).length} total</span></div>
+          <label className="mygym-workouts-filter-search"><Search size={14} /><input aria-label="Filter by member or plan" value={assignmentSearch} onChange={event => setAssignmentSearch(event.target.value)} placeholder="Filter by member or plan..." /></label>
+          <div className="mygym-workouts-filter-tabs" aria-label="Filter assignment status">
+            {([['all', 'All'], ['assigned', 'Assigned'], ['in_progress', 'In progress'], ['completed', 'Completed']] as const).map(([value, label]) => <button type="button" key={value} className={assignmentFilter === value ? 'is-active' : ''} onClick={() => setAssignmentFilter(value)}>{label}</button>)}
+          </div>
           {assignments.isLoading ? <LoadingPanel /> : assignments.isError ? <p className="ws-empty">Assignments could not be loaded.</p> :
             (assignments.data ?? []).length === 0 ? <p className="ws-empty">No workout plans have been assigned yet.</p> :
-              <div className="ws-assignment-list">{(assignments.data ?? []).map((item) => <div className="ws-assignment-row" key={item.id}><span><b>{item.programName}</b><small>{item.memberName} · {item.memberNumber} · from {fmtDate(item.startsOn)}</small></span><select aria-label={`Status for ${item.memberName}`} value={item.status} onChange={(event) => updateAssignment.mutate({ id: item.id, status: event.target.value })}><option value="assigned">Assigned</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>{(item.status==='assigned'||item.status==='in_progress') && <button type="button" className="ws-quiet-button" onClick={async()=>{ try { setLastShareError(''); setLastShare(await request<WorkoutShare>(`/api/workout-assignments/${item.id}/share-link`, jsonBody('POST',{}))); } catch(error){ setLastShareError(serverError(error,'Could not prepare workout link')); } }}>Send workout</button>}</div>)}</div>}
+              <PaginatedAssignmentList resetKey={`${assignmentFilter}|${assignmentSearch}`}>{(assignments.data ?? []).filter(item => (assignmentFilter === 'all' || item.status === assignmentFilter) && `${item.programName} ${item.memberName} ${item.memberNumber}`.toLowerCase().includes(assignmentSearch.trim().toLowerCase())).map((item) => <div className="ws-assignment-row" key={item.id}><span><b>{item.programName}</b><small>{item.memberName} · {item.memberNumber} · from {fmtDate(item.startsOn)}</small></span><select aria-label={`Status for ${item.memberName}`} value={item.status} onChange={(event) => updateAssignment.mutate({ id: item.id, status: event.target.value })}><option value="assigned">Assigned</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>{(item.status==='assigned'||item.status==='in_progress') && <button type="button" className="ws-quiet-button" onClick={async()=>{ try { setLastShareError(''); setLastShare(await request<WorkoutShare>(`/api/workout-assignments/${item.id}/share-link`, jsonBody('POST',{}))); } catch(error){ setLastShareError(serverError(error,'Could not prepare workout link')); } }}>Send workout</button>}</div>)}</PaginatedAssignmentList>}
           {lastShareError && <p className="ws-error">{lastShareError}</p>}
           {lastShare && <WorkoutShareCard share={lastShare} onRevoke={async()=>{
             await request(`/api/workout-assignments/${lastShare.assignmentId}/share-link/revoke`,jsonBody('POST',{}));

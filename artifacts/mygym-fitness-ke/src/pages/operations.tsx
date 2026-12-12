@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { createContext, useContext, type ComponentType, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Redirect, useLocation } from 'wouter';
 import { BrowserMultiFormatReader } from '@zxing/browser';
 import { QRCodeSVG } from 'qrcode.react';
@@ -18,7 +18,9 @@ import {
   useOverrideCheckIn, useRecordPayment, useRotateMemberQr, useUpdateMember,
   useUpdateMembershipPlan, useVoidPayment, customFetch,
 } from '@workspace/api-client-react';
-import type { AttendanceReview, MembershipPlan, MembershipPlanInput, PaymentMethod } from '@workspace/api-client-react';
+import type { AttendanceReview, MembershipPlan, MembershipPlanInput, PaymentMethod, CurrentStaff } from '@workspace/api-client-react';
+
+export const StaffShellContext = createContext<ComponentType<{ staff: CurrentStaff; children: ReactNode }> | null>(null);
 
 type Kind = 'members' | 'membership-plans' | 'subscriptions' | 'payments' | 'attendance' |
   'trainer-members' | 'workouts' | 'events' | 'staff';
@@ -56,6 +58,7 @@ function Heading({ eyebrow, title, detail, action }: { eyebrow: string; title: s
 }
 export function StaffFrame({ children, active }: { children: ReactNode; active: Kind }) {
   const staff = useGetCurrentStaff();
+  const SharedShell = useContext(StaffShellContext);
   const [location] = useLocation();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const mobileNavToggle = useRef<HTMLButtonElement>(null);
@@ -102,6 +105,8 @@ export function StaffFrame({ children, active }: { children: ReactNode; active: 
   if (staff.isLoading) return <div className="op-loading"><LoadingRows /></div>;
   if (staff.error || !staff.data) return <div className="op-loading"><Notice error>Staff access could not be confirmed. Refresh this page or sign in again.</Notice></div>;
   if (!allowedRoute || (location === '/settings/gym' && staff.data.role === 'trainer')) return <Redirect to="/dashboard" />;
+  // All staff pages reuse the sidebar, filter, mobile drawer and top bar from AppShell.
+  if (SharedShell) return <SharedShell staff={staff.data}>{children}</SharedShell>;
   return <div className={`op-workspace ${mobileNavOpen ? 'nav-open' : ''}`}>
     {mobileNavOpen && <button className="op-nav-scrim" onClick={() => { setMobileNavOpen(false); mobileNavToggle.current?.focus(); }} aria-label="Close navigation menu" />}
     <aside className="op-rail" id="operation-navigation"><Link href="/dashboard" className="op-brand" onClick={() => setMobileNavOpen(false)}><span className="op-brand-mark"><Dumbbell size={18} /></span><span><b>MyGym</b><small>FITNESS KE</small></span></Link>

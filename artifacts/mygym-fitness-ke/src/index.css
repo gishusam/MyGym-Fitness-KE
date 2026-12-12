@@ -1783,3 +1783,322 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 @media(max-width:800px){.lp2-nav{height:auto;min-height:85px}.lp2-navlinks{display:none}.lp2-hero,.lp2-feature,.lp2-journey,.lp2-groups,.lp2-faq,.lp2-insights{grid-template-columns:1fr}.lp2-hero{padding-top:40px;gap:20px}.lp2-hero-visual{max-width:550px;width:100%;margin:auto}.lp2-role-cards{grid-template-columns:repeat(3,1fr);margin-bottom:65px}.lp2-feature{gap:35px}.lp2-compare-grid{grid-template-columns:1fr}.lp2-dashboard-visual{grid-template-columns:46px 115px 1fr}.lp2-dashboard-menu{font-size:11px}.lp2-dashboard-statgrid{grid-template-columns:repeat(2,1fr)}.lp2-dashboard-bottom{grid-template-columns:1fr}.lp2-journey{gap:25px}.lp2-mobile-head{grid-template-columns:1fr;gap:15px}.lp2-mobile-display{grid-template-columns:1fr;gap:24px}.lp2-mobile-cardstack{grid-template-columns:1fr 1fr}.lp2-phone{width:280px;margin:0 auto;grid-row:1}.lp2-insights{gap:35px}.lp2-groups{gap:40px}.lp2-pricing-grid{gap:12px}.lp2-footer{flex-wrap:wrap}}
 @media(max-width:560px){.lp2-wrap{padding-left:17px;padding-right:17px}.lp2-nav{gap:9px}.lp2-brand{font-size:20px}.lp2-nav-actions .lp2-btn{padding:10px 12px;font-size:12px}.lp2-hero{padding-top:26px;padding-bottom:50px;min-height:0}.lp2-hero h1{font-size:43px}.lp2-hero-copy>p{font-size:15px}.lp2-proof{gap:12px}.lp2-hero-visual{min-height:405px}.lp2-checkin{width:100%}.lp2-renewal{width:70%;right:1%;bottom:0}.lp2-tag-trainer{left:0;top:38%}.lp2-checkin-person b{font-size:10px}.lp2-role-cards{grid-template-columns:repeat(2,1fr);margin-top:28px}.lp2-feature{padding:28px 18px}.lp2-feature-screen{grid-template-columns:100px minmax(0,1fr);min-height:340px;transform:none}.lp2-mini-rail{font-size:10px;padding:15px 8px}.lp2-mini-main{padding:17px 10px}.lp2-check-row{gap:6px}.lp2-check-row b{font-size:10px}.lp2-check-row small{font-size:9px}.lp2-comparison{padding-top:70px;padding-bottom:70px}.lp2-compare-grid article{padding:25px 20px}.lp2-compare-grid p{font-size:13px}.lp2-dashboards{padding-top:65px;padding-bottom:70px}.lp2-dashboard-visual{grid-template-columns:42px minmax(0,1fr)}.lp2-dashboard-menu{display:none}.lp2-dashboard-canvas{padding:15px}.lp2-dashboard-statgrid>div{padding:11px}.lp2-dashboard-statgrid b{font-size:14px}.lp2-dashboard-bottom{gap:8px}.lp2-journey{padding-top:75px;padding-bottom:75px}.lp2-journey-step{width:85%}.lp2-mobile{padding:65px 0}.lp2-mobile-cardstack{grid-template-columns:1fr}.lp2-mobile-display{margin-top:25px}.lp2-insights{padding:30px 20px;margin-top:70px;margin-bottom:70px}.lp2-insight-tasks article{padding:13px}.lp2-task-tag{display:none}.lp2-groups{padding-bottom:80px}.lp2-pricing-grid{grid-template-columns:1fr;gap:20px}.lp2-pricing{padding-bottom:80px}.lp2-faq{gap:30px;padding-bottom:75px}.lp2-final>div{padding:60px 18px}.lp2-footer{gap:20px}.lp2-footer nav{gap:12px}}
 
+
+
+/* MYGYM_SIDEBAR_20261204 — screenshot-inspired staff workspace shell */
+html:has(.app-frame), body:has(.app-frame), #root:has(.app-frame) { height:100%; overflow:hidden; }
+.app-frame { height:100dvh; min-height:0; overflow:hidden; background:#F5F5F1; color:#25332D; }
+.app-frame .sidebar { position:relative; z-index:22; height:100dvh; width:239px; flex:0 0 239px; min-height:0; background:#1C3B2F; border-right:0; padding:18px 11px 12px; color:#fff; overflow:hidden; }
+.app-frame .sidebar-brand { display:flex; align-items:center; gap:10px; padding:0 11px 14px; }
+.app-frame .sidebar-brand .brand-lockup { flex:0 0 auto; }
+.app-frame .sidebar-brand .brand-type { display:none; }
+.app-frame .sidebar-brand .brand-mark { color:#1C3B2F; background:#E57348; border-radius:9px; }
+.app-frame .sidebar-identity { min-width:0; display:grid; gap:3px; }
+.app-frame .sidebar-identity b { color:#fff; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.app-frame .sidebar-identity small, .app-frame .sidebar-identity a { color:#D0E0D8; font-size:10px; }
+.app-frame .sidebar-search-label { position:absolute; height:1px; width:1px; overflow:hidden; clip-path:inset(50%); }
+.app-frame .sidebar-search { display:block; width:calc(100% - 10px); height:39px; margin:3px 5px 13px; padding:0 12px; border:1px solid #426254; border-radius:8px; background:#24483B; color:#fff; font:inherit; font-size:12px; outline-offset:2px; }
+.app-frame .sidebar-search::placeholder { color:#A9C0B3; }
+.app-frame .side-nav { flex:1 1 auto; display:block; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#557667 transparent; padding:0 0 12px; }
+.app-frame .sidebar-group { margin:0 0 11px; }
+.app-frame .nav-label { margin:0 0 5px; padding:0 10px; color:#F1A180; font-size:10px; font-weight:800; letter-spacing:.035em; }
+.app-frame .nav-item { min-height:32px; margin:1px 0; padding:0 12px 0 24px; gap:11px; border-radius:8px; color:#F2F6F3; font-size:12px; font-weight:600; }
+.app-frame .nav-item svg { flex:0 0 auto; color:currentColor; }
+.app-frame .nav-item:hover { color:#fff; background:#315748; }
+.app-frame .nav-item.selected { color:#1C3B2F; background:#E57348; }
+.app-frame .sidebar-no-results { padding:12px; font-size:12px; color:#C3D7CB; }
+.app-frame .sidebar-bottom { flex:0 0 auto; margin-top:0; padding-top:8px; border-top:1px solid #385A4A; }
+.app-frame .help-card { display:none; }
+.app-frame .sidebar-user { border:0; padding:6px; }
+.app-frame .sidebar-user .user-copy b { color:#fff; }
+.app-frame .sidebar-user .user-copy small { color:#C2D6CC; }
+.app-frame .sidebar-user .staff-avatar { background:#E57348; border:0; color:#1C3B2F; }
+.app-frame .sidebar-user .logout-icon { color:#EDF3EE; }
+.app-frame .app-main { min-height:0; min-width:0; height:100dvh; overflow-y:auto; overscroll-behavior:contain; background:#F5F5F1; }
+.app-frame .topbar { background:#F5F5F1; border-bottom-color:#E6E8E2; }
+.app-frame .content-area { width:min(1280px,calc(100% - 64px)); }
+@media (max-width: 800px) {
+  .app-frame .sidebar { position:fixed; top:0; left:0; height:100dvh; width:min(280px,85vw); transform:translateX(-105%); transition:transform .2s ease; box-shadow:0 12px 30px #0002; }
+  .app-frame .sidebar.is-open, .app-frame.navigation-open .sidebar { transform:translateX(0); }
+  .app-frame .app-main { width:100%; }
+  .app-frame .content-area { width:calc(100% - 28px); }
+}
+
+
+/* MYGYM_WORKOUT_TRACKER_PAGINATION_V1 */
+.mygym-assignment-tracker { min-width: 0; }
+.mygym-assignment-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin: 3px 0 13px; }
+.mygym-assignment-count { font-size:12px; font-weight:700; color:#1C3B2F; }
+.mygym-assignment-page-size { display:flex; align-items:center; gap:8px; font-size:12px; color:#64766e; }
+.mygym-assignment-page-size select { background:#fff; color:#1C3B2F; border:1px solid #dfe8e2; border-radius:8px; padding:6px 9px; min-width:57px; }
+.mygym-assignment-pagination { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:14px; padding-top:12px; border-top:1px solid #e5eae6; font-size:11px; color:#6c7b72; }
+.mygym-assignment-pagination > div { display:flex; align-items:center; gap:10px; }
+.mygym-assignment-pagination button { border:1px solid #dce5df; background:#fff; color:#1C3B2F; padding:7px 10px; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer; }
+.mygym-assignment-pagination button:not(:disabled):hover { background:#fff3ec; border-color:#E57348; }
+.mygym-assignment-pagination button:disabled { opacity:.38; cursor:not-allowed; }
+.mygym-workouts-page .ws-panel { border-radius:14px; }
+.mygym-workouts-page .ws-panel-head h2 { color:#1C3B2F; }
+.mygym-workouts-page .ws-assignment-row { min-width:0; }
+@media(max-width:650px){.mygym-assignment-pagination{flex-direction:column;align-items:stretch}.mygym-assignment-pagination > div{justify-content:space-between}.mygym-assignment-toolbar{flex-wrap:wrap}}
+
+
+/* MYGYM_WORKOUTS_REFERENCE_LAYOUT_V1
+   Reference: training library + workout templates + assignment sidebar.
+   Scoped to WorkoutsPage; does not change other staff pages. */
+.mygym-workouts-page {
+  --workout-forest: #1C3B2F;
+  --workout-orange: #E57348;
+  --workout-ink: #222b25;
+  --workout-muted: #777f79;
+  --workout-border: #e8ebe6;
+  --workout-canvas: #fafaf8;
+  --workout-card: #fff;
+  background: var(--workout-canvas);
+  color: var(--workout-ink);
+  width: 100%;
+  max-width: 1250px;
+  min-width: 0;
+  margin-inline: auto;
+  padding: clamp(16px, 2.4vw, 32px);
+  box-sizing: border-box;
+}
+.mygym-workouts-page, .mygym-workouts-page * { box-sizing: border-box; }
+.mygym-workouts-page h1 { color: #202922; letter-spacing: -.035em; font-size: clamp(25px,2.5vw,34px); line-height: 1.15; margin-bottom: 5px; }
+.mygym-workouts-page h2, .mygym-workouts-page h3 { color: var(--workout-ink); letter-spacing:-.015em; }
+.mygym-workouts-page p { line-height:1.5; }
+.mygym-workouts-page .ws-panel,
+.mygym-workouts-page .ws-card,
+.mygym-workouts-page .ws-template-card,
+.mygym-workouts-page .ws-workout-card,
+.mygym-workouts-page .ws-assignment-panel {
+  background: var(--workout-card);
+  border: 1px solid var(--workout-border);
+  border-radius: 14px;
+  box-shadow: 0 2px 7px rgba(16, 41, 26, .035);
+  min-width: 0;
+}
+.mygym-workouts-page .ws-panel { padding: clamp(13px, 1.4vw, 20px); }
+.mygym-workouts-page .ws-panel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.mygym-workouts-page .ws-panel-head h2 { color:var(--workout-forest); margin:0; }
+.mygym-workouts-page button,
+.mygym-workouts-page select,
+.mygym-workouts-page input,
+.mygym-workouts-page textarea { font:inherit; }
+.mygym-workouts-page button { transition:background-color .15s ease, border-color .15s ease, transform .15s ease; }
+.mygym-workouts-page button:focus-visible,
+.mygym-workouts-page select:focus-visible,
+.mygym-workouts-page input:focus-visible { outline:2px solid var(--workout-orange); outline-offset:2px; }
+.mygym-workouts-page input,
+.mygym-workouts-page select,
+.mygym-workouts-page textarea { max-width:100%; min-width:0; }
+.mygym-workouts-page .ws-assignment-list { display:flex; flex-direction:column; gap:0; }
+.mygym-workouts-page .ws-assignment-row { min-width:0; padding:10px 0; border-bottom:1px solid #eef0ec; }
+.mygym-workouts-page .ws-assignment-row:last-child { border-bottom:0; }
+.mygym-workouts-page .ws-assignment-row > * { min-width:0; }
+.mygym-workouts-page .mygym-assignment-tracker { min-width:0; }
+.mygym-workouts-page .mygym-assignment-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin:2px 0 12px; }
+.mygym-workouts-page .mygym-assignment-count { font-size:12px; color:var(--workout-forest); font-weight:650; }
+.mygym-workouts-page .mygym-assignment-page-size { display:flex; align-items:center; gap:7px; color:var(--workout-muted); font-size:12px; }
+.mygym-workouts-page .mygym-assignment-page-size select { height:31px; min-width:53px; padding:3px 7px; border:1px solid var(--workout-border); background:#fff; border-radius:7px; color:var(--workout-forest); }
+.mygym-workouts-page .mygym-assignment-pagination { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding-top:12px; margin-top:10px; border-top:1px solid var(--workout-border); font-size:11px; color:var(--workout-muted); }
+.mygym-workouts-page .mygym-assignment-pagination > div { display:flex; align-items:center; gap:8px; }
+.mygym-workouts-page .mygym-assignment-pagination button { border:1px solid var(--workout-border); border-radius:7px; padding:7px 9px; background:#fff; color:var(--workout-forest); cursor:pointer; }
+.mygym-workouts-page .mygym-assignment-pagination button:disabled { opacity:.4; cursor:not-allowed; }
+.mygym-workouts-page .mygym-assignment-pagination button:hover:not(:disabled) { border-color:var(--workout-orange); background:#fff5f0; }
+/* Reference arrangement: saved templates, assignment form, tracker. These
+   selectors activate only when the corresponding existing markup is present. */
+.mygym-workouts-page .ws-workouts-grid,
+.mygym-workouts-page .ws-workout-layout,
+.mygym-workouts-page .ws-training-grid,
+.mygym-workouts-page .ws-workout-columns,
+.mygym-workouts-page .ws-program-layout,
+.mygym-workouts-page .ws-workouts-columns {
+  display:grid;
+  grid-template-columns:minmax(0, 1.5fr) minmax(300px, 1fr);
+  gap:18px;
+  align-items:start;
+}
+.mygym-workouts-page .ws-workouts-grid > *,
+.mygym-workouts-page .ws-workout-layout > *,
+.mygym-workouts-page .ws-training-grid > *,
+.mygym-workouts-page .ws-workout-columns > *,
+.mygym-workouts-page .ws-program-layout > *,
+.mygym-workouts-page .ws-workouts-columns > * { min-width:0; }
+.mygym-workouts-page .ws-workout-sidebar,
+.mygym-workouts-page .ws-assignment-sidebar,
+.mygym-workouts-page .ws-workout-aside { display:flex; flex-direction:column; gap:16px; min-width:0; }
+.mygym-workouts-page .ws-workout-hero-cards,
+.mygym-workouts-page .ws-workout-summary,
+.mygym-workouts-page .ws-training-highlights { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.mygym-workouts-page .ws-workout-hero-cards > *,
+.mygym-workouts-page .ws-workout-summary > *,
+.mygym-workouts-page .ws-training-highlights > * { background:#fff; border:1px solid var(--workout-border); border-radius:14px; min-width:0; padding:16px; }
+.mygym-workouts-page .ws-workout-template-list,
+.mygym-workouts-page .ws-template-list,
+.mygym-workouts-page .ws-program-list { display:flex; flex-direction:column; gap:13px; }
+.mygym-workouts-page .ws-template-card,
+.mygym-workouts-page .ws-workout-card { padding:17px; }
+.mygym-workouts-page .ws-workout-header,
+.mygym-workouts-page .ws-training-header { display:flex; justify-content:space-between; gap:16px; align-items:center; flex-wrap:wrap; margin-bottom:16px; }
+.mygym-workouts-page .ws-workout-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.mygym-workouts-page .ws-workout-meta { display:flex; flex-wrap:wrap; gap:7px; }
+.mygym-workouts-page .ws-workout-meta > * { border-radius:6px; background:#f7f8f5; padding:4px 7px; font-size:11px; }
+.mygym-workouts-page .ws-exercise-preview,
+.mygym-workouts-page .ws-exercise-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; background:#f6f8f5; border-radius:9px; padding:11px; }
+.mygym-workouts-page .ws-exercise-preview > *,
+.mygym-workouts-page .ws-exercise-strip > * { min-width:0; }
+@media(max-width:950px) {
+  .mygym-workouts-page .ws-workouts-grid,
+  .mygym-workouts-page .ws-workout-layout,
+  .mygym-workouts-page .ws-training-grid,
+  .mygym-workouts-page .ws-workout-columns,
+  .mygym-workouts-page .ws-program-layout,
+  .mygym-workouts-page .ws-workouts-columns { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:600px) {
+  .mygym-workouts-page { padding:14px; }
+  .mygym-workouts-page .ws-workout-hero-cards,
+  .mygym-workouts-page .ws-workout-summary,
+  .mygym-workouts-page .ws-training-highlights { grid-template-columns:minmax(0,1fr); }
+  .mygym-workouts-page .ws-exercise-preview,
+  .mygym-workouts-page .ws-exercise-strip { grid-template-columns:minmax(0,1fr); }
+  .mygym-workouts-page .mygym-assignment-pagination { align-items:stretch; flex-direction:column; }
+  .mygym-workouts-page .mygym-assignment-pagination > div { justify-content:space-between; }
+}
+
+
+
+/* MYGYM_WORKOUTS_VISUAL_V2 — full screenshot-aligned Workouts layout. */
+.mygym-workouts-page { --mygym-forest:#1C3B2F; --mygym-orange:#ad4c27; --mygym-line:#e6e9e4; --mygym-muted:#818781; width:min(100%,1220px); margin:0 auto; padding:20px 24px 68px; gap:0; }
+.mygym-workouts-page .mygym-workouts-heading {display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:17px;}
+.mygym-workouts-heading h1{font-size:clamp(26px,2.8vw,34px)!important;margin:4px 0 3px!important;line-height:1.15;color:#1b221e!important;}
+.mygym-workouts-heading p{font-size:12px;color:#777d76;margin:0;}
+.mygym-workouts-header-actions{display:flex;align-items:center;gap:9px;flex-shrink:0;}
+.mygym-workouts-page .mygym-workouts-header-actions .ws-button{background:#a74721;border-color:#a74721;min-height:37px;}
+.mygym-workouts-page .mygym-workouts-header-actions .ws-quiet-button{min-height:37px;padding:0 13px;}
+.mygym-workouts-highlights{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+.mygym-workouts-highlight{display:flex;align-items:center;gap:13px;width:100%;padding:16px 17px;background:#fff;border:1px solid #eaede9;border-radius:12px;box-shadow:0 2px 9px #142b1e0a;text-align:left;cursor:pointer;color:#27352b;}
+.mygym-workouts-highlight>span:nth-child(2){display:grid;gap:3px;flex:1;min-width:0;}
+.mygym-workouts-highlight small{font-size:9px;letter-spacing:.08em;font-weight:800;color:#727b72;}
+.mygym-workouts-highlight b{font-size:13px;font-weight:750;}
+.mygym-workouts-highlight em{font-size:10px;font-style:normal;color:#7e857d;line-height:1.4;}
+.mygym-workouts-highlight-icon{display:grid;place-items:center;flex:0 0 35px;width:35px;height:35px;border-radius:9px;color:#b3502c;background:#fff2eb;}
+.mygym-workouts-highlight-icon.is-green{color:#2a6148;background:#eaf2ed;}
+.mygym-workouts-small-pill{font-size:10px;color:#42604e;border-radius:30px;background:#ecf5ee;padding:6px 10px;}
+.mygym-workouts-expanded{margin-bottom:17px;}
+.mygym-workouts-expanded>.ws-panel{margin-bottom:0!important;}
+.mygym-workouts-tabs{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 0 14px;margin-bottom:16px;border-bottom:1px solid var(--mygym-line);}
+.mygym-workouts-tab-actions{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:#f0f1ed;border-radius:9px;}
+.mygym-workouts-tab-actions button{display:flex;align-items:center;gap:7px;padding:9px 12px;border:0;border-radius:7px;background:transparent;color:#647064;font-size:11px;font-weight:650;cursor:pointer;}
+.mygym-workouts-tab-actions button.is-active{background:#fff;color:#27352c;box-shadow:0 1px 5px #0000000d;}
+.mygym-workouts-page .ws-check{font-size:10px;}
+.mygym-workouts-editor{margin:0 0 18px;}
+.mygym-workouts-editor>.ws-panel{box-shadow:0 2px 9px #142b1e09;}
+.mygym-workouts-page .mygym-workouts-main{grid-template-columns:minmax(0,1.38fr) minmax(310px,1fr);gap:18px;align-items:start;}
+.mygym-workouts-library{min-width:0;}
+.mygym-workouts-page .mygym-library-heading{margin:0 0 10px;padding:0;}
+.mygym-workouts-page .mygym-library-heading h2{font-size:17px;color:#202821;margin-top:3px;}
+.mygym-library-count{white-space:nowrap;color:#687569;font-size:10px;padding:6px 9px;border-radius:18px;background:#f3f5f1;}
+.mygym-workouts-page .ws-program-list{gap:12px;}
+.mygym-workouts-page .ws-program-card{background:#fff;border:1px solid #e5e9e4;border-radius:11px;padding:17px 19px;box-shadow:0 2px 8px #172a1b08;}
+.mygym-workouts-page .ws-program-card .ws-panel-head{margin-bottom:11px;}
+.mygym-workouts-page .ws-program-card h3{font:750 14px/1.35 var(--app-font-sans);color:#252e26;}
+.mygym-workouts-page .ws-program-card .ws-panel-head p{font-size:10px;color:#777f76;margin-top:4px;}
+.mygym-workouts-page .ws-program-notes{font-size:11px;color:#7d837c;margin:10px 0 11px;line-height:1.5;}
+.mygym-workouts-page .ws-program-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:9px 0 10px;}
+.mygym-workouts-page .ws-program-meta span{font-size:10px;color:#5f695f;padding:5px 7px;border-radius:5px;background:#f6f7f4;}
+.mygym-workouts-page .ws-program-meta span:last-child:not(:first-child){color:#a25a2c;}
+.mygym-workouts-page .ws-exercise-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;list-style:none;padding:12px;margin:10px 0;background:#f5f6f2;border-radius:8px;}
+.mygym-workouts-page .ws-exercise-list li{min-width:0;padding:0;}
+.mygym-workouts-page .ws-exercise-list li span{font-size:10px;color:#3a443a;display:block;overflow:hidden;text-overflow:ellipsis;}
+.mygym-workouts-page .ws-exercise-list li small{font-size:9px;color:#7d857b;line-height:1.45;}
+.mygym-workouts-page .ws-program-actions{margin-top:13px;padding-top:11px;gap:7px;}
+.mygym-workouts-page .ws-program-actions .ws-quiet-button,.mygym-workouts-page .ws-program-actions .ws-file-button{min-height:29px;color:#38463b;}
+.mygym-workouts-page .ws-program-actions .ws-quiet-button:nth-child(2){background:#a74721;border-color:#a74721;color:white;order:-1;}
+.mygym-workouts-page .ws-program-actions .ws-quiet-button:nth-child(3){margin-left:auto;}
+.mygym-workouts-page .mygym-workouts-aside{gap:16px;min-width:0;}
+.mygym-workouts-page .mygym-workouts-aside>.ws-panel{padding:16px;border-radius:11px;background:#fff;box-shadow:0 2px 8px #172a1b08;}
+.mygym-workouts-page .mygym-workouts-aside .ws-panel-head h2{font-size:17px;color:#202821;}
+.mygym-workouts-page .mygym-workouts-aside .ws-panel-head{margin-bottom:15px;}
+.mygym-workouts-page .mygym-assign-panel .ws-form{gap:13px;}
+.mygym-workouts-page .mygym-assign-panel .ws-button{width:100%;justify-self:stretch;background:#a74721;border-color:#a74721;min-height:39px;}
+.mygym-workouts-page .mygym-assign-panel .ws-field{font-size:10px;}
+.mygym-workouts-page .mygym-workouts-filter-search{display:flex;align-items:center;gap:8px;padding:0 11px;height:36px;background:#f5f6f3;border-radius:8px;color:#7f887f;margin:0 0 10px;}
+.mygym-workouts-filter-search input{flex:1;width:100%;border:0;outline:none;background:transparent;color:#2c3d30;font-size:11px;}
+.mygym-workouts-filter-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:7px;}
+.mygym-workouts-filter-tabs button{border:0;background:#f4f5f2;color:#5c685e;border-radius:15px;font-size:10px;padding:6px 9px;cursor:pointer;}
+.mygym-workouts-filter-tabs button.is-active{background:#1C3B2F;color:#fff;}
+.mygym-workouts-page .mygym-assignment-toolbar{margin:8px 0 6px;}
+.mygym-workouts-page .ws-assignment-row{display:flex;align-items:center;gap:8px;padding:11px 0;}
+.mygym-workouts-page .ws-assignment-row>span{min-width:0;flex:1;}
+.mygym-workouts-page .ws-assignment-row b{font-size:11px;color:#2c362d;}
+.mygym-workouts-page .ws-assignment-row small{font-size:9px;color:#7d857d;line-height:1.4;}
+.mygym-workouts-page .ws-assignment-row select{font-size:9px;min-height:29px;max-width:110px;}
+.mygym-workouts-page .ws-assignment-row>.ws-quiet-button{font-size:9px;white-space:nowrap;}
+@media(max-width:1050px){.mygym-workouts-page .mygym-workouts-main{grid-template-columns:minmax(0,1fr);}.mygym-workouts-page{padding:20px 16px 50px;}}
+@media(max-width:700px){.mygym-workouts-page .mygym-workouts-heading{align-items:stretch;flex-direction:column;}.mygym-workouts-header-actions{flex-wrap:wrap;}.mygym-workouts-highlights{grid-template-columns:1fr;}.mygym-workouts-tabs{align-items:flex-start;flex-direction:column;}.mygym-workouts-page .ws-exercise-list{grid-template-columns:repeat(2,minmax(0,1fr));}.mygym-workouts-page .ws-assignment-row{flex-wrap:wrap;}.mygym-workouts-page .ws-assignment-row>span{flex-basis:100%;}}
+@media(max-width:420px){.mygym-workouts-page .ws-exercise-list{grid-template-columns:1fr;}.mygym-workouts-page .ws-program-actions .ws-quiet-button:nth-child(3){margin-left:0;}.mygym-workouts-page .mygym-workouts-header-actions>*{flex:1;}.mygym-workouts-page .mygym-workouts-tab-actions button{font-size:10px;}}
+
+
+/* MYGYM_WORKOUTS_CLEANUP_V3 — use the original design system's typography. */
+.mygym-workouts-page,
+.mygym-workouts-page button,
+.mygym-workouts-page input,
+.mygym-workouts-page select,
+.mygym-workouts-page textarea,
+.mygym-workouts-page label,
+.mygym-workouts-page p,
+.mygym-workouts-page small,
+.mygym-workouts-page span,
+.mygym-workouts-page em {
+  font-family:var(--app-font-sans);
+}
+.mygym-workouts-page h1,
+.mygym-workouts-page h2,
+.mygym-workouts-page h3,
+.mygym-workouts-page h4 {
+  font-family:var(--app-font-serif) !important;
+  letter-spacing:-.035em;
+}
+.mygym-workouts-page .mygym-workouts-heading h1 {
+  font:700 clamp(24px,3vw,32px)/1.16 var(--app-font-serif) !important;
+  letter-spacing:-.025em;
+}
+.mygym-workouts-page .mygym-workouts-heading p {font-size:12px;line-height:1.6;}
+.mygym-workouts-page .ws-eyebrow {font-size:9px;font-weight:800;letter-spacing:.12em;}
+.mygym-workouts-page .ws-panel-head h2,
+.mygym-workouts-page .mygym-library-heading h2,
+.mygym-workouts-page .mygym-workouts-aside .ws-panel-head h2 {
+  font:700 16px/1.3 var(--app-font-serif) !important;
+}
+.mygym-workouts-page .ws-program-card h3,
+.mygym-workouts-page .ws-panel-head h3 {
+  font:700 13px/1.3 var(--app-font-serif) !important;
+}
+.mygym-workouts-page .ws-button,
+.mygym-workouts-page .ws-quiet-button,
+.mygym-workouts-page .ws-file-button,
+.mygym-workouts-page .mygym-workouts-tab-actions button,
+.mygym-workouts-page .mygym-workouts-filter-tabs button {
+  font-family:var(--app-font-sans);
+  font-size:10px;
+  font-weight:700;
+}
+.mygym-workouts-page .mygym-workouts-highlight b {font:700 13px/1.3 var(--app-font-serif);}
+.mygym-workouts-page .mygym-workouts-highlight small {font-size:9px;font-weight:800;}
+.mygym-workouts-page .mygym-workouts-highlight em {font-size:11px;line-height:1.5;}
+.mygym-workouts-page .ws-program-card .ws-panel-head p {font-size:9px;}
+.mygym-workouts-page .ws-program-notes {font-size:11px;line-height:1.5;}
+.mygym-workouts-page .ws-program-meta span {font-size:10px;}
+.mygym-workouts-page .ws-exercise-list li span {font-size:10px;}
+.mygym-workouts-page .ws-exercise-list li small {font-size:9px;}
+.mygym-workouts-page .ws-assignment-row b {font-size:11px;}
+.mygym-workouts-page .ws-assignment-row small {font-size:9px;}
+.mygym-workouts-page .mygym-workouts-section-label {
+  display:inline-flex;align-items:center;gap:7px;padding:9px 12px;
+  font:700 10px var(--app-font-sans);color:#27352c;
+  background:#fff;border-radius:7px;
+}
+.mygym-workouts-page .mygym-workouts-header-actions .ws-button {
+  background:#a74721;border-color:#a74721;
+}

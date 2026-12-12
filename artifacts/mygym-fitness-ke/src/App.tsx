@@ -24,7 +24,7 @@ import { NewGymSignupPage } from '@/pages/NewGymSignupPage';
 import { GymImportPage } from '@/pages/GymImportPage';
 import '@/pages/gym-import.css';
 import { PlatformAdminPage } from '@/pages/platform-admin';
-import { AttendancePage, MembersPage, PaymentsPage, PlansPage, SubscriptionsPage } from '@/pages/operations';
+import { AttendancePage, MembersPage, PaymentsPage, PlansPage, SubscriptionsPage, StaffShellContext } from '@/pages/operations';
 import { EventsPage, StaffManagementPage, TrainerMembersPage, WorkoutsPage, WorkspaceOverview } from '@/pages/workspaces';
 import { MemberOnboardingPage } from '@/pages/member-onboarding';
 import { MemberWorkoutPage } from '@/pages/member-workout';
@@ -192,11 +192,44 @@ function HomePage() {
   </>;
 }
 
+// MYGYM_SIDEBAR_20261204: authoritative platform permission from backend.
+function usePlatformAdminPermission() {
+  const { getToken, isLoaded, isSignedIn } = useAuth();
+  const [verified, setVerified] = useState(false);
+  const [checking, setChecking] = useState(true);
+  useEffect(() => {
+    let active = true;
+    setVerified(false);
+    if (!isLoaded || !isSignedIn) { setChecking(false); return; }
+    setChecking(true);
+    void (async () => {
+      try {
+        const token = await getToken();
+        if (!token) return;
+        const response = await fetch('/api/platform/me', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+        if (active) setVerified(response.ok && (await response.json()).isPlatformAdmin === true);
+      } catch { if (active) setVerified(false); }
+      finally { if (active) setChecking(false); }
+    })();
+    return () => { active = false; };
+  }, [getToken, isLoaded, isSignedIn]);
+  return { verified, checking };
+}
+
+function ProtectedPlatformConsole() {
+  const { verified, checking } = usePlatformAdminPermission();
+  if (checking) return <main className="pending-page"><section className="pending-card">Checking platform access…</section></main>;
+  if (!verified) return <main className="pending-page"><section className="pending-card"><h1>Access denied</h1><p>Platform administrator access is required.</p></section></main>;
+  return <PlatformAdminPage />;
+}
+
 function AppShell({ staff, children }: { staff: CurrentStaff; children: ReactNode }) {
   const client = useQueryClient();
   const { signOut } = useClerk();
   const [location] = useLocation();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [menuFilter, setMenuFilter] = useState('');
+  const { verified: isPlatformAdmin } = usePlatformAdminPermission();
   const mobileNavToggle = useRef<HTMLButtonElement>(null);
   useEffect(() => setMobileNavOpen(false), [location]);
   useEffect(() => {
@@ -251,22 +284,38 @@ function AppShell({ staff, children }: { staff: CurrentStaff; children: ReactNod
           ? [{ href: '/settings/gym', label: 'Gym settings', Icon: Settings2 }]
           : []),
       ];
+  const groupedNavigation = [
+    { heading: 'WORKSPACE', items: ['/dashboard'] },
+    { heading: 'MEMBERS', items: ['/members', '/trainer/members', '/subscriptions', '/membership-plans'] },
+    { heading: 'FINANCE', items: ['/payments'] },
+    { heading: 'OPERATIONS', items: ['/attendance', '/workouts', '/events'] },
+    { heading: 'MANAGE', items: ['/staff', '/settings/gym'] },
+    { heading: 'APPS', items: ['/platform'] },
+  ].map(group => ({
+    ...group,
+    links: [...navigation, ...(isPlatformAdmin ? [{ href: '/platform', label: 'Super Admin', Icon: ShieldCheck }] : [])]
+      .filter(item => group.items.includes(item.href) && item.label.toLowerCase().includes(menuFilter.trim().toLowerCase())),
+  })).filter(group => group.links.length > 0);
   const currentLabel = navigation.find((item) => item.href === location)?.label ?? 'Overview';
   return (
     <div className={`app-frame ${mobileNavOpen ? 'navigation-open' : ''}`}>
       {mobileNavOpen && <button className="mobile-nav-scrim" onClick={() => { setMobileNavOpen(false); mobileNavToggle.current?.focus(); }} aria-label="Close navigation menu" />}
       <aside className={`sidebar ${mobileNavOpen ? 'is-open' : ''}`} id="app-navigation">
-        <div className="sidebar-brand"><Brand /></div>
-        <div className="workspace-label">WORKSPACE</div>
-        <Link href="/access-pending" className="gym-switcher" onClick={() => setMobileNavOpen(false)}><span className="gym-avatar"><Dumbbell size={18} /></span><span><b>Gym operations</b><small>Switch gym</small></span><ChevronRight size={15} /></Link>
-        <div className="nav-label">YOUR SPACE</div>
+        <div className="sidebar-brand"><Brand /><div className="sidebar-identity"><b>{staff.name || 'Staff member'}</b><small>{role} · <Link href="/access-pending" onClick={() => setMobileNavOpen(false)}>Switch gym</Link></small></div></div>
+        <label className="sidebar-search-label" htmlFor="mygym-menu-filter">Filter navigation</label>
+        <input id="mygym-menu-filter" className="sidebar-search" type="search" value={menuFilter} onChange={e => setMenuFilter(e.target.value)} placeholder="Filter menu" autoComplete="off" />
         <nav className="side-nav" aria-label="Main navigation">
-          {navigation.map(({ href, label, Icon }) => (
-            <Link key={href} href={href} onClick={() => setMobileNavOpen(false)} className={`nav-item ${location === href ? 'selected' : ''}`} data-testid={`link-${href.replaceAll('/', '-').replace(/^-/, '')}`}>
-              <Icon size={17} /><span>{label}</span>
-              {href === '/settings/gym' && <span className="nav-owner">OWNER</span>}
-            </Link>
+          {groupedNavigation.map(group => (
+            <section className="sidebar-group" key={group.heading} aria-label={group.heading}>
+              <div className="nav-label">{group.heading}</div>
+              {group.links.map(({ href, label, Icon }) => (
+                <Link key={href} href={href} onClick={() => setMobileNavOpen(false)} aria-current={location === href ? 'page' : undefined} className={`nav-item ${location === href ? 'selected' : ''}`} data-testid={`link-${href.replaceAll('/', '-').replace(/^-/, '')}`}>
+                  <Icon size={16} aria-hidden="true" /><span>{label}</span>
+                </Link>
+              ))}
+            </section>
           ))}
+          {groupedNavigation.length === 0 && <p className="sidebar-no-results">No matching pages</p>}
         </nav>
         <div className="sidebar-bottom">
           <div className="help-card"><div className="help-icon"><CircleHelp size={17} /></div><b>Need a hand?</b><p>Your gym owner can help with access and setup.</p></div>
@@ -728,7 +777,7 @@ function RoutedPages() {
     <Route path="/sign-up/*?" component={SignUpPage} />
     <Route path="/onboarding/:token">{(params) => <MemberOnboardingPage token={params.token} />}</Route>
     <Route path="/my-workout/:token">{(params) => <MemberWorkoutPage token={params.token} />}</Route>
-    <Route path="/platform"><Show when="signed-in"><PlatformAdminPage /></Show><Show when="signed-out"><Redirect to="/platform/sign-in" /></Show></Route>
+    <Route path="/platform"><Show when="signed-in"><ProtectedPlatformConsole /></Show><Show when="signed-out"><Redirect to="/platform/sign-in" /></Show></Route>
     <Route path="/dashboard"><Show when="signed-in"><StaffDashboard /></Show><Show when="signed-out"><Redirect to="/" /></Show></Route>
     <Route path="/settings/gym"><Show when="signed-in"><GymSettingsPage /></Show><Show when="signed-out"><Redirect to="/" /></Show></Route>
     <Route path="/members"><Show when="signed-in"><MembersPage /></Show><Show when="signed-out"><Redirect to="/" /></Show></Route>
@@ -785,7 +834,7 @@ function ClerkProviderWithRoutes() {
     <ClerkApiAuthBridge>
       <QueryClientProvider client={queryClient}>
       <ClerkQueryCacheInvalidator />
-      <TooltipProvider><RoutedPages /><Toaster /></TooltipProvider>
+      <TooltipProvider><StaffShellContext.Provider value={AppShell}><RoutedPages /></StaffShellContext.Provider><Toaster /></TooltipProvider>
       </QueryClientProvider>
     </ClerkApiAuthBridge>
   </ClerkProvider>;

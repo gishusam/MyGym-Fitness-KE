@@ -107,6 +107,12 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+# MYGYM_SIDEBAR_20261204: server-verified role, never inferred from gym ownership.
+@app.get("/api/platform/me")
+def platform_identity(actor: str = Depends(require_platform_admin)) -> dict[str, bool]:
+    return {"isPlatformAdmin": True}
+
+
 @app.get("/api/platform/gyms", response_model=list[GymView])
 def list_gyms(actor: str = Depends(require_platform_admin), db: Session = Depends(platform_db)) -> list[GymView]:
     return [GymView.from_tenant(gym) for gym in db.scalars(select(GymTenant).order_by(GymTenant.name)).all()]

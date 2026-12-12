@@ -28,6 +28,7 @@ import type {
   ApiError,
   AttendanceLookupInput,
   AttendanceReview,
+  CancelMyEventRegistrationParams,
   CheckIn,
   CheckInInput,
   CheckInOverrideInput,
@@ -40,6 +41,8 @@ import type {
   EventRegistration,
   EventRegistrationInput,
   EventUpdate,
+  GetCurrentMemberProfileParams,
+  GetMyProgressParams,
   GymEvent,
   GymSettings,
   GymSettingsUpdate,
@@ -48,18 +51,27 @@ import type {
   ListEventsParams,
   ListMembersParams,
   ListMembershipPlansParams,
+  ListMyEventsParams,
+  ListMyWorkoutsParams,
   ListPaymentsParams,
   ListSubscriptionsParams,
   ListTrainerMembersParams,
   ListWorkoutAssignmentsParams,
   ListWorkoutProgramsParams,
   MemberDetail,
+  MemberEvent,
+  MemberGym,
   MemberInput,
   MemberOnboardingInput,
   MemberOnboardingView,
   MemberPage,
+  MemberProfile,
+  MemberProgress,
   MemberQr,
   MemberUpdate,
+  MemberWorkout,
+  MemberWorkoutSession,
+  MemberWorkoutSessionInput,
   MembershipPlan,
   MembershipPlanInput,
   MembershipPlanUpdate,
@@ -71,6 +83,8 @@ import type {
   PaymentInput,
   PaymentPage,
   PaymentVoidInput,
+  RegisterMyselfForEventParams,
+  SaveMyWorkoutSessionParams,
   SearchEventMembersParams,
   StaffCreateInput,
   StaffMember,
@@ -305,12 +319,6 @@ export function useGetCurrentStaff<TData = Awaited<ReturnType<typeof getCurrentS
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-
-
-
-
-
-
 export const getBootstrapInitialOwnerUrl = () => {
 
 
@@ -480,13 +488,6 @@ export function useGetGymSettings<TData = Awaited<ReturnType<typeof getGymSettin
 
   return withQueryKey(query, queryOptions.queryKey);
 }
-
-
-
-
-
-
-
 export const getUpdateGymSettingsUrl = () => {
 
 
@@ -4999,6 +5000,804 @@ export function useDownloadEventCover<TData = Awaited<ReturnType<typeof download
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getDownloadEventCoverQueryOptions(eventId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListMyMemberGymsUrl = () => {
+
+
+
+
+  return `/api/member/gyms`
+}
+
+/**
+ * Returns only active registered gyms with a member record matching the verified Clerk identity.
+ * @summary Find active gyms linked to the signed-in member
+ */
+export const listMyMemberGyms = async ( options?: Parameters<typeof customFetch>[1]): Promise<MemberGym[]> => {
+
+  return customFetch<MemberGym[]>(getListMyMemberGymsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMyMemberGymsQueryKey = () => {
+    return [
+    `/api/member/gyms`
+    ] as const;
+    }
+
+
+export const getListMyMemberGymsQueryOptions = <TData = Awaited<ReturnType<typeof listMyMemberGyms>>, TError = ErrorType<ApiError>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyMemberGyms>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMyMemberGymsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMyMemberGyms>>> = ({ signal }) => listMyMemberGyms({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMyMemberGyms>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListMyMemberGymsQueryResult = NonNullable<Awaited<ReturnType<typeof listMyMemberGyms>>>
+export type ListMyMemberGymsQueryError = ErrorType<ApiError>
+
+
+export function useListMyMemberGyms<TData = Awaited<ReturnType<typeof listMyMemberGyms>>, TError = ErrorType<ApiError>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyMemberGyms>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyMemberGyms>>,
+          TError,
+          Awaited<ReturnType<typeof listMyMemberGyms>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListMyMemberGyms<TData = Awaited<ReturnType<typeof listMyMemberGyms>>, TError = ErrorType<ApiError>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyMemberGyms>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyMemberGyms>>,
+          TError,
+          Awaited<ReturnType<typeof listMyMemberGyms>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListMyMemberGyms<TData = Awaited<ReturnType<typeof listMyMemberGyms>>, TError = ErrorType<ApiError>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyMemberGyms>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Find active gyms linked to the signed-in member
+ */
+
+export function useListMyMemberGyms<TData = Awaited<ReturnType<typeof listMyMemberGyms>>, TError = ErrorType<ApiError>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyMemberGyms>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListMyMemberGymsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetCurrentMemberProfileUrl = (params: GetCurrentMemberProfileParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/member/me?${stringifiedParams}` : `/api/member/me`
+}
+
+/**
+ * @summary Get the signed-in member profile and pass
+ */
+export const getCurrentMemberProfile = async (params: GetCurrentMemberProfileParams, options?: Parameters<typeof customFetch>[1]): Promise<MemberProfile> => {
+
+  return customFetch<MemberProfile>(getGetCurrentMemberProfileUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCurrentMemberProfileQueryKey = (params?: GetCurrentMemberProfileParams,) => {
+    return [
+    `/api/member/me`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetCurrentMemberProfileQueryOptions = <TData = Awaited<ReturnType<typeof getCurrentMemberProfile>>, TError = ErrorType<ApiError>>(params: GetCurrentMemberProfileParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentMemberProfile>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCurrentMemberProfileQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCurrentMemberProfile>>> = ({ signal }) => getCurrentMemberProfile(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCurrentMemberProfile>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCurrentMemberProfileQueryResult = NonNullable<Awaited<ReturnType<typeof getCurrentMemberProfile>>>
+export type GetCurrentMemberProfileQueryError = ErrorType<ApiError>
+
+
+export function useGetCurrentMemberProfile<TData = Awaited<ReturnType<typeof getCurrentMemberProfile>>, TError = ErrorType<ApiError>>(
+ params: GetCurrentMemberProfileParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentMemberProfile>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCurrentMemberProfile>>,
+          TError,
+          Awaited<ReturnType<typeof getCurrentMemberProfile>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCurrentMemberProfile<TData = Awaited<ReturnType<typeof getCurrentMemberProfile>>, TError = ErrorType<ApiError>>(
+ params: GetCurrentMemberProfileParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentMemberProfile>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCurrentMemberProfile>>,
+          TError,
+          Awaited<ReturnType<typeof getCurrentMemberProfile>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCurrentMemberProfile<TData = Awaited<ReturnType<typeof getCurrentMemberProfile>>, TError = ErrorType<ApiError>>(
+ params: GetCurrentMemberProfileParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentMemberProfile>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get the signed-in member profile and pass
+ */
+
+export function useGetCurrentMemberProfile<TData = Awaited<ReturnType<typeof getCurrentMemberProfile>>, TError = ErrorType<ApiError>>(
+ params: GetCurrentMemberProfileParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentMemberProfile>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCurrentMemberProfileQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListMyWorkoutsUrl = (params: ListMyWorkoutsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/member/workouts?${stringifiedParams}` : `/api/member/workouts`
+}
+
+/**
+ * @summary List workouts assigned to the signed-in member
+ */
+export const listMyWorkouts = async (params: ListMyWorkoutsParams, options?: Parameters<typeof customFetch>[1]): Promise<MemberWorkout[]> => {
+
+  return customFetch<MemberWorkout[]>(getListMyWorkoutsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMyWorkoutsQueryKey = (params?: ListMyWorkoutsParams,) => {
+    return [
+    `/api/member/workouts`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListMyWorkoutsQueryOptions = <TData = Awaited<ReturnType<typeof listMyWorkouts>>, TError = ErrorType<ApiError>>(params: ListMyWorkoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyWorkouts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMyWorkoutsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMyWorkouts>>> = ({ signal }) => listMyWorkouts(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMyWorkouts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListMyWorkoutsQueryResult = NonNullable<Awaited<ReturnType<typeof listMyWorkouts>>>
+export type ListMyWorkoutsQueryError = ErrorType<ApiError>
+
+
+export function useListMyWorkouts<TData = Awaited<ReturnType<typeof listMyWorkouts>>, TError = ErrorType<ApiError>>(
+ params: ListMyWorkoutsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyWorkouts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyWorkouts>>,
+          TError,
+          Awaited<ReturnType<typeof listMyWorkouts>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListMyWorkouts<TData = Awaited<ReturnType<typeof listMyWorkouts>>, TError = ErrorType<ApiError>>(
+ params: ListMyWorkoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyWorkouts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyWorkouts>>,
+          TError,
+          Awaited<ReturnType<typeof listMyWorkouts>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListMyWorkouts<TData = Awaited<ReturnType<typeof listMyWorkouts>>, TError = ErrorType<ApiError>>(
+ params: ListMyWorkoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyWorkouts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List workouts assigned to the signed-in member
+ */
+
+export function useListMyWorkouts<TData = Awaited<ReturnType<typeof listMyWorkouts>>, TError = ErrorType<ApiError>>(
+ params: ListMyWorkoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyWorkouts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListMyWorkoutsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveMyWorkoutSessionUrl = (assignmentId: string,
+    params: SaveMyWorkoutSessionParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/member/workouts/${assignmentId}/sessions?${stringifiedParams}` : `/api/member/workouts/${assignmentId}/sessions`
+}
+
+/**
+ * @summary Save today's session for one of the member's assignments
+ */
+export const saveMyWorkoutSession = async (assignmentId: string,
+    memberWorkoutSessionInput: MemberWorkoutSessionInput,
+    params: SaveMyWorkoutSessionParams, options?: Parameters<typeof customFetch>[1]): Promise<MemberWorkoutSession> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MemberWorkoutSession>(getSaveMyWorkoutSessionUrl(assignmentId,params),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(memberWorkoutSessionInput)
+  }
+);}
+
+
+
+
+
+export const getSaveMyWorkoutSessionMutationKey = () => ['saveMyWorkoutSession'] as const;
+
+export const getSaveMyWorkoutSessionMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveMyWorkoutSession>>, TError,SaveMyWorkoutSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveMyWorkoutSession>>, TError,SaveMyWorkoutSessionMutationVariables, TContext> => {
+
+const mutationKey = getSaveMyWorkoutSessionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveMyWorkoutSession>>, SaveMyWorkoutSessionMutationVariables> = (props) => {
+          const {assignmentId,data,params} = props ?? {};
+
+          return  saveMyWorkoutSession(assignmentId,data,params,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveMyWorkoutSessionMutationResult = NonNullable<Awaited<ReturnType<typeof saveMyWorkoutSession>>>
+    export type SaveMyWorkoutSessionMutationBody = BodyType<MemberWorkoutSessionInput>
+    export type SaveMyWorkoutSessionMutationError = ErrorType<ApiError>
+    export type SaveMyWorkoutSessionMutationVariables = {assignmentId: string;data: BodyType<MemberWorkoutSessionInput>;params: SaveMyWorkoutSessionParams}
+
+    /**
+ * @summary Save today's session for one of the member's assignments
+ */
+export const useSaveMyWorkoutSession = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveMyWorkoutSession>>, TError,SaveMyWorkoutSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveMyWorkoutSession>>,
+        TError,
+        SaveMyWorkoutSessionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveMyWorkoutSessionMutationOptions(options), queryClient);
+    }
+
+export const getListMyEventsUrl = (params: ListMyEventsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/member/events?${stringifiedParams}` : `/api/member/events`
+}
+
+/**
+ * @summary List published upcoming events and registration status
+ */
+export const listMyEvents = async (params: ListMyEventsParams, options?: Parameters<typeof customFetch>[1]): Promise<MemberEvent[]> => {
+
+  return customFetch<MemberEvent[]>(getListMyEventsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMyEventsQueryKey = (params?: ListMyEventsParams,) => {
+    return [
+    `/api/member/events`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListMyEventsQueryOptions = <TData = Awaited<ReturnType<typeof listMyEvents>>, TError = ErrorType<ApiError>>(params: ListMyEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMyEventsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMyEvents>>> = ({ signal }) => listMyEvents(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMyEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListMyEventsQueryResult = NonNullable<Awaited<ReturnType<typeof listMyEvents>>>
+export type ListMyEventsQueryError = ErrorType<ApiError>
+
+
+export function useListMyEvents<TData = Awaited<ReturnType<typeof listMyEvents>>, TError = ErrorType<ApiError>>(
+ params: ListMyEventsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyEvents>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyEvents>>,
+          TError,
+          Awaited<ReturnType<typeof listMyEvents>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListMyEvents<TData = Awaited<ReturnType<typeof listMyEvents>>, TError = ErrorType<ApiError>>(
+ params: ListMyEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyEvents>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyEvents>>,
+          TError,
+          Awaited<ReturnType<typeof listMyEvents>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListMyEvents<TData = Awaited<ReturnType<typeof listMyEvents>>, TError = ErrorType<ApiError>>(
+ params: ListMyEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List published upcoming events and registration status
+ */
+
+export function useListMyEvents<TData = Awaited<ReturnType<typeof listMyEvents>>, TError = ErrorType<ApiError>>(
+ params: ListMyEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListMyEventsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRegisterMyselfForEventUrl = (eventId: string,
+    params: RegisterMyselfForEventParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/member/events/${eventId}/registration?${stringifiedParams}` : `/api/member/events/${eventId}/registration`
+}
+
+/**
+ * @summary Register the signed-in member for an event
+ */
+export const registerMyselfForEvent = async (eventId: string,
+    params: RegisterMyselfForEventParams, options?: Parameters<typeof customFetch>[1]): Promise<EventRegistration> => {
+
+  return customFetch<EventRegistration>(getRegisterMyselfForEventUrl(eventId,params),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRegisterMyselfForEventMutationKey = () => ['registerMyselfForEvent'] as const;
+
+export const getRegisterMyselfForEventMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerMyselfForEvent>>, TError,RegisterMyselfForEventMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof registerMyselfForEvent>>, TError,RegisterMyselfForEventMutationVariables, TContext> => {
+
+const mutationKey = getRegisterMyselfForEventMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof registerMyselfForEvent>>, RegisterMyselfForEventMutationVariables> = (props) => {
+          const {eventId,params} = props ?? {};
+
+          return  registerMyselfForEvent(eventId,params,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RegisterMyselfForEventMutationResult = NonNullable<Awaited<ReturnType<typeof registerMyselfForEvent>>>
+
+    export type RegisterMyselfForEventMutationError = ErrorType<ApiError>
+    export type RegisterMyselfForEventMutationVariables = {eventId: string;params: RegisterMyselfForEventParams}
+
+    /**
+ * @summary Register the signed-in member for an event
+ */
+export const useRegisterMyselfForEvent = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerMyselfForEvent>>, TError,RegisterMyselfForEventMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof registerMyselfForEvent>>,
+        TError,
+        RegisterMyselfForEventMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRegisterMyselfForEventMutationOptions(options), queryClient);
+    }
+
+export const getCancelMyEventRegistrationUrl = (eventId: string,
+    params: CancelMyEventRegistrationParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/member/events/${eventId}/registration?${stringifiedParams}` : `/api/member/events/${eventId}/registration`
+}
+
+/**
+ * @summary Cancel the signed-in member's registration
+ */
+export const cancelMyEventRegistration = async (eventId: string,
+    params: CancelMyEventRegistrationParams, options?: Parameters<typeof customFetch>[1]): Promise<EventRegistration> => {
+
+  return customFetch<EventRegistration>(getCancelMyEventRegistrationUrl(eventId,params),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getCancelMyEventRegistrationMutationKey = () => ['cancelMyEventRegistration'] as const;
+
+export const getCancelMyEventRegistrationMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelMyEventRegistration>>, TError,CancelMyEventRegistrationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof cancelMyEventRegistration>>, TError,CancelMyEventRegistrationMutationVariables, TContext> => {
+
+const mutationKey = getCancelMyEventRegistrationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelMyEventRegistration>>, CancelMyEventRegistrationMutationVariables> = (props) => {
+          const {eventId,params} = props ?? {};
+
+          return  cancelMyEventRegistration(eventId,params,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CancelMyEventRegistrationMutationResult = NonNullable<Awaited<ReturnType<typeof cancelMyEventRegistration>>>
+
+    export type CancelMyEventRegistrationMutationError = ErrorType<ApiError>
+    export type CancelMyEventRegistrationMutationVariables = {eventId: string;params: CancelMyEventRegistrationParams}
+
+    /**
+ * @summary Cancel the signed-in member's registration
+ */
+export const useCancelMyEventRegistration = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelMyEventRegistration>>, TError,CancelMyEventRegistrationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cancelMyEventRegistration>>,
+        TError,
+        CancelMyEventRegistrationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCancelMyEventRegistrationMutationOptions(options), queryClient);
+    }
+
+export const getGetMyProgressUrl = (params: GetMyProgressParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/member/progress?${stringifiedParams}` : `/api/member/progress`
+}
+
+/**
+ * @summary Get the member's progress records
+ */
+export const getMyProgress = async (params: GetMyProgressParams, options?: Parameters<typeof customFetch>[1]): Promise<MemberProgress> => {
+
+  return customFetch<MemberProgress>(getGetMyProgressUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyProgressQueryKey = (params?: GetMyProgressParams,) => {
+    return [
+    `/api/member/progress`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetMyProgressQueryOptions = <TData = Awaited<ReturnType<typeof getMyProgress>>, TError = ErrorType<ApiError>>(params: GetMyProgressParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyProgress>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyProgressQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyProgress>>> = ({ signal }) => getMyProgress(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyProgress>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetMyProgressQueryResult = NonNullable<Awaited<ReturnType<typeof getMyProgress>>>
+export type GetMyProgressQueryError = ErrorType<ApiError>
+
+
+export function useGetMyProgress<TData = Awaited<ReturnType<typeof getMyProgress>>, TError = ErrorType<ApiError>>(
+ params: GetMyProgressParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyProgress>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyProgress>>,
+          TError,
+          Awaited<ReturnType<typeof getMyProgress>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMyProgress<TData = Awaited<ReturnType<typeof getMyProgress>>, TError = ErrorType<ApiError>>(
+ params: GetMyProgressParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyProgress>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyProgress>>,
+          TError,
+          Awaited<ReturnType<typeof getMyProgress>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMyProgress<TData = Awaited<ReturnType<typeof getMyProgress>>, TError = ErrorType<ApiError>>(
+ params: GetMyProgressParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyProgress>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get the member's progress records
+ */
+
+export function useGetMyProgress<TData = Awaited<ReturnType<typeof getMyProgress>>, TError = ErrorType<ApiError>>(
+ params: GetMyProgressParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyProgress>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetMyProgressQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
